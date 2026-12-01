@@ -2,16 +2,22 @@
 
 # Filename: audio_converter.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-18T12:13:28+02:00
-# Version: 1.0
+# Date: 2026-12-01T14:00:00+00:00
+# Version: 1.1
 
 # Description: This script converts audio files in various formats
 # (m4a, mp3, wma) to MP3 format with a bitrate of 128k, 44.1kHz sampling rate,
 # and 2-channel audio.
 
-# Dependencies: avconv, ffmpeg
+# Dependencies: ffmpeg
 
 # Usage: ./audio_converter.sh
+
+# Stop early when ffmpeg is missing
+if ! command -v ffmpeg &>/dev/null; then
+  echo "ERROR: ffmpeg is not installed."
+  exit 1
+fi
 
 # Enable case-insensitive matching
 shopt -s nocasematch
@@ -22,27 +28,27 @@ working_directory="./mp3_converted"
 # Check if the directory exists, if not, create it
 if [ ! -d "$working_directory" ]; then
   echo "Convert directory does not exist: $working_directory"
-  mkdir -p "$working_directory"
+  mkdir -p "$working_directory" || exit 1
   echo "Convert directory created: $working_directory"
 fi
+
+failed=0
 
 # Loop through each file in the current directory
 for i in *; do
   case $i in
-  *.mp3)
-    # Convert mp3 files using avconv
-    avconv -analyzeduration 999999999 -map_metadata 0 -i "$i" -vn -acodec libmp3lame -ac 2 -ab 128k -ar 44100 "$working_directory/$(basename "$i" .mp3).mp3"
-    echo "$i converted to MP3"
-    ;;
-  *.m4a)
-    # Convert m4a files using ffmpeg
-    ffmpeg -i "$i" -n -acodec libmp3lame -ab 128k "$working_directory/$(basename "$i" .m4a).mp3"
-    echo "$i converted to MP3"
-    ;;
-  *.wma)
-    # Convert wma files using avconv
-    avconv -analyzeduration 999999999 -map_metadata 0 -i "$i" -vn -acodec libmp3lame -ac 2 -ab 128k -ar 44100 "$working_directory/$(basename "$i" .wma).mp3"
-    echo "$i converted to MP3"
+  *.mp3 | *.m4a | *.wma)
+    # Strip the extension, whatever its case
+    output="$working_directory/${i%.*}.mp3"
+
+    if [ -e "$output" ]; then
+      echo "Skipping $i: $output already exists"
+    elif ffmpeg -nostdin -n -i "./$i" -map_metadata 0 -vn -acodec libmp3lame -ac 2 -ab 128k -ar 44100 "$output"; then
+      echo "$i converted to MP3"
+    else
+      echo "ERROR: failed to convert $i"
+      failed=1
+    fi
     ;;
   *)
     echo "Skipping unrecognized file: $i"
@@ -53,4 +59,4 @@ done
 # Disable case-insensitive matching
 shopt -u nocasematch
 
-exit 0
+exit "$failed"
