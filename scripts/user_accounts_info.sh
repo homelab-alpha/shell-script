@@ -2,8 +2,8 @@
 
 # Filename: user_accounts_info.sh
 # Author: GJS (homelab-aplha)
-# Date: 2024-12-07T13:19:09+01:00
-# Version: 1.0.1
+# Date: 2026-12-01T14:00:00+00:00
+# Version: 1.0.2
 
 # Description: This script retrieves information about system user accounts and
 # organizes them into system and normal user categories.
@@ -52,8 +52,9 @@ fi
 print_header "System User Accounts"
 awk -F':' -v "min_uid=$min_uid" -v "max_uid=$max_uid" -v "min_gid=$min_gid" -v "max_gid=$max_gid" '
     function get_user_groups(username) {
-        "id -Gn " username | getline groups
-        close("id -Gn " username)
+        command = "id -Gn " username
+        command | getline groups
+        close(command)
         return groups
     }
     !($3 >= min_uid && $3 <= max_uid && $4 >= min_gid && $4 <= max_gid) {
@@ -66,8 +67,9 @@ echo "" # Add a blank line between sections
 print_header "Normal User Accounts"
 awk -F':' -v "min_uid=$min_uid" -v "max_uid=$max_uid" -v "min_gid=$min_gid" -v "max_gid=$max_gid" '
     function get_user_groups(username) {
-        "id -Gn " username | getline groups
-        close("id -Gn " username)
+        command = "id -Gn " username
+        command | getline groups
+        close(command)
         return groups
     }
     $3 >= min_uid && $3 <= max_uid && $4 >= min_gid && $4 <= max_gid {

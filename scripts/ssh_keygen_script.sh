@@ -2,8 +2,8 @@
 
 # Filename: ssh_keygen_script.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-12-07T13:18:54+01:00
-# Version: 1.0.1
+# Date: 2026-12-01T14:00:00+00:00
+# Version: 1.0.2
 
 # Description: This script automates the generation and conversion of SSH key
 # pairs for secure communication. It supports both ed25519 and RSA key types,
@@ -94,7 +94,7 @@ display_usage() {
 
 # Function for checking required software and informing the user if not present
 check_required_software() {
-  local software_list=("ssh-keygen" "putty") # List of required software
+  local software_list=("ssh-keygen" "puttygen") # List of required software
   local missing_software=()                  # Initialize list for missing software
 
   for software in "${software_list[@]}"; do

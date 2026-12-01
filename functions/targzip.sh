@@ -2,8 +2,8 @@
 
 # Filename: targzip.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-26T11:59:29+02:00
-# Version: 1.0
+# Date: 2026-12-01T14:00:00+00:00
+# Version: 1.1
 
 # Description: This script creates a tar archive of a directory or file and
 # compresses it using gzip.
@@ -59,6 +59,3 @@ function targzip() {
   echo "$compressedFile has been successfully created and verified."
   chmod 644 "$compressedFile"
 }
-
-# Call the targzip function with the provided argument
-targzip "$1"
