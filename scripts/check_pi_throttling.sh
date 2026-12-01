@@ -2,8 +2,8 @@
 
 # Filename: check_pi_throttling.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-18T12:08:40+02:00
-# Version: 1.0
+# Date: 2026-12-01T14:15:00+01:00
+# Version: 1.1
 
 # Description: This script checks the throttling status of a Raspberry Pi by
 # querying the vcgencmd tool.
@@ -44,28 +44,28 @@ echo ""
 
 echo "Undervolted:"
 echo -n "Now: "
-((STATUS & UNDERVOLTED != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & UNDERVOLTED) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo -n "Run: "
-((STATUS & HAS_UNDERVOLTED != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & HAS_UNDERVOLTED) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo ""
 
 echo "Throttled:"
 echo -n "Now: "
-((STATUS & THROTTLED != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & THROTTLED) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo -n "Run: "
-((STATUS & HAS_THROTTLED != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & HAS_THROTTLED) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo ""
 
 echo "Frequency Capped:"
 echo -n "Now: "
-((STATUS & CAPPED != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & CAPPED) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo -n "Run: "
-((STATUS & HAS_CAPPED != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & HAS_CAPPED) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo ""
 
 echo "Softlimit:"
 echo -n "Now: "
-((STATUS & SOFT_TEMPLIMIT != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & SOFT_TEMPLIMIT) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo -n "Run: "
-((STATUS & HAS_SOFT_TEMPLIMIT != 0)) && echo "${BAD}" || echo "${GOOD}"
+(((STATUS & HAS_SOFT_TEMPLIMIT) != 0)) && echo "${BAD}" || echo "${GOOD}"
 echo ""
