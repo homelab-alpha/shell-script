@@ -34,6 +34,9 @@ This is a goal, not a claim of verified conformance.
 - Interface in English and Dutch.
 - On November 27, 2026, an axe-core check of the card and its editor led to
   fixes for text contrast and button names.
+- On December 1, 2026, a check with the keyboard, focus, target sizes, contrast,
+  and color use led to more fixes: arrow keys in the option groups, zoom without
+  dragging, Escape to hide a price callout, and a legend in the breakdown view.
 
 ## Supported environments
 
@@ -54,10 +57,11 @@ VoiceOver, or TalkBack.
 - The statistics cards on the Homelab-Alpha profile are images. A text version
   is linked at the bottom of the profile, but it has no section headings.
 - The OpenDyslexic font on the documentation site supports Latin script only.
-- In the date picker of the Kairos card, the accessible name of a day button
-  lists the day and price in another order than the button shows.
-- The contrast of part of the chart text in the Kairos card, and of custom Home
-  Assistant themes, has not been checked.
+- In the chart of the Kairos card, past bars and the yellow and orange bars of
+  the light heatmap have less than 3:1 contrast against the card. All prices are
+  also available in a data table.
+- The contrast of custom Home Assistant themes in the Kairos card has not been
+  checked.
 - Not all content has been reviewed against WCAG 2.2.
 - Third-party software and embedded content are outside our control.
 
