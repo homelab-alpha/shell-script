@@ -2,8 +2,8 @@
 
 # Filename: cpg.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-26T11:59:55+02:00
-# Version: 1.0
+# Date: 2026-12-01T14:00:00+00:00
+# Version: 1.1
 
 # Description: This script provides a function 'cpg' to copy files or
 # directories from a source to a destination. It handles both single files and
@@ -31,7 +31,7 @@ function cpg() {
     if [ -d "$destination" ]; then
       # Copy the source directory to the destination directory recursively
       # Change directory to the copied directory in the destination
-      cp -r "$source" "$destination" && cd "$destination/$(basename "$source")" || exit
+      cp -r "$source" "$destination" && cd "$destination/$(basename "$source")" || return 1
     else
       echo "Destination is not a directory: $destination" # Print error message
       return 1                                            # Return error status

@@ -2,11 +2,11 @@
 
 # Filename: mvg.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-26T11:59:32+02:00
-# Version: 1.0
+# Date: 2026-12-01T14:00:00+00:00
+# Version: 1.1
 
-# Description: This script moves a file or directory to a specified destination
-# and then enters the destination directory.
+# Description: This script moves a file or directory to a specified directory
+# and then enters the moved directory, or the destination for a single file.
 
 # Example usage: source_file.txt destination_directory/
 
@@ -34,18 +34,15 @@ function mvg() {
     return 1
   fi
 
-  # Move and enter directory
-  mv "$source" "$destination" && cd "$destination/$(basename "$source")" || exit
+  # Move the source
+  local name
+  name=$(basename "$source")
+  mv "$source" "$destination" || return 1
+
+  # Enter the moved directory, or the destination directory for a file
+  if [ -d "$destination/$name" ]; then
+    cd "$destination/$name" || return 1
+  else
+    cd "$destination" || return 1
+  fi
 }
-
-# Add Description to the script if it's not present
-description=$(grep -c "# Description:" "$0")
-if [ "$description" -eq 0 ]; then
-  sed -i '2i# Description: This script moves a file or directory to a specified destination and then enters the destination directory.' "$0"
-fi
-
-# Add Usage Example to the script if it's not present
-usage_example=$(grep -c "# Example usage:" "$0")
-if [ "$usage_example" -eq 0 ]; then
-  sed -i '4i# Example usage: ./mvg.sh source_file.txt destination_directory/' "$0"
-fi

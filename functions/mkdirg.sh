@@ -2,8 +2,8 @@
 
 # Filename: mkdirg.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-26T11:59:35+02:00
-# Version: 1.0
+# Date: 2026-12-01T14:00:00+00:00
+# Version: 1.1
 
 # Description: This script creates a directory if it doesn't exist and navigates
 # into it.
@@ -32,14 +32,5 @@ function mkdirg() {
   fi
 
   # Create the directory and navigate into it
-  mkdir -p "$directory_name" && cd "$directory_name" || exit
+  mkdir -p "$directory_name" && cd "$directory_name" || return 1
 }
-
-# Check if Description is present in the script, add if not
-grep -q "# Description:" "$0" || sed -i '2i# Description:' "$0"
-
-# Check if Usage Example is present in the script, add if not
-grep -q "# Usage Example:" "$0" || sed -i '/# Description/a# Usage Example:' "$0"
-
-# Show the entire script with improvements
-cat "$0"
