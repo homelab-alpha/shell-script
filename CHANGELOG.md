@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - chore(renovate): ignore bot and owner commits [7f969a2](https://github.com/homelab-alpha/shell-script/commit/7f969a244b544e445d4113d4fe0825295837318c) by [@homelab-alpha](https://github.com/homelab-alpha)
 - ci(release): tag version commit, fix mentions [2f591a9](https://github.com/homelab-alpha/shell-script/commit/2f591a96a2c3b654289ee781112bb995f484885e) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs(policy): fix timeout-minutes indentation [446a7e0](https://github.com/homelab-alpha/shell-script/commit/446a7e0575da9abbc4b2463b2b7cd562ce94663d) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: record the Kairos card checks [09a50a7](https://github.com/homelab-alpha/shell-script/commit/09a50a7282897d5e4eb6363a0a90288f08908bfd) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
@@ -97,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(workflow): do not draft Renovate PRs [7b8d72d](https://github.com/homelab-alpha/shell-script/commit/7b8d72db08d869c9626fc2dbb4780f6f47434e38) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(renovate): remove invalid security rule that disabled grouping [4b82602](https://github.com/homelab-alpha/shell-script/commit/4b82602a1abb45000c9e39dfadeeb4b695a8138a) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(renovate): label all updates in a group [35634cd](https://github.com/homelab-alpha/shell-script/commit/35634cd8cccf532536937e6c49382b0dd666bfcf) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(scripts): test each throttling flag bit [9abfcbc](https://github.com/homelab-alpha/shell-script/commit/9abfcbc6939ef8f6995f2b0958039caffeab2dba) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(scripts): make risky scripts safer [8ecbc26](https://github.com/homelab-alpha/shell-script/commit/8ecbc2625d5c0c147b399ec14903994fa37396bb) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
