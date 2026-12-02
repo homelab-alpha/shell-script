@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   branch
 - feat(github): add accessibility checks [545cb64](https://github.com/homelab-alpha/shell-script/commit/545cb64ff082666720007e2bef4e6c9021b99772) by [@homelab-alpha](https://github.com/homelab-alpha)
 - feat(scripts): support NO_COLOR [3f049ca](https://github.com/homelab-alpha/shell-script/commit/3f049ca70c00ff34f1a527e85c3a02ec52a20406) by [@homelab-alpha](https://github.com/homelab-alpha)
+- feat(ci): add yearly copyright year update [30ba054](https://github.com/homelab-alpha/shell-script/commit/30ba0547033dc384bdcf4faa2f7f3b5c61e07960) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Changed
 
@@ -100,6 +101,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(renovate): label all updates in a group [35634cd](https://github.com/homelab-alpha/shell-script/commit/35634cd8cccf532536937e6c49382b0dd666bfcf) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): test each throttling flag bit [9abfcbc](https://github.com/homelab-alpha/shell-script/commit/9abfcbc6939ef8f6995f2b0958039caffeab2dba) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): make risky scripts safer [8ecbc26](https://github.com/homelab-alpha/shell-script/commit/8ecbc2625d5c0c147b399ec14903994fa37396bb) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(scripts): correct sync_containers help text [aefd48f](https://github.com/homelab-alpha/shell-script/commit/aefd48fadbe2de78c8bba27ff638857a0b7450ac) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
