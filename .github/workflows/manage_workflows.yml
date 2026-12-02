@@ -42,6 +42,10 @@ on:
         description: "👥 Update Contributors: CONTRIBUTORS.md"
         type: boolean
         default: false
+      copyright_year:
+        description: "📅 Update Copyright Year: the copyright year of the owner (1 January)"
+        type: boolean
+        default: false
       # Pull requests
       pull_request:
         description: "🤖 Pull Request Automation: welcome, title check, and merge messages"

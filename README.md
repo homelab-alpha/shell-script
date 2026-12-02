@@ -226,6 +226,7 @@ shell-script/
 │   │   ├── security.md                         # Security policy
 │   │   └── tests.md                            # Testing policy
 │   ├── scripts/                                # Repository tooling (not project code)
+│   │   ├── copyright_year.py                   # Sets the copyright year of the owner to this year
 │   │   ├── generate_badges.py                  # Renders the README badges as SVG files
 │   │   ├── lint.sh                             # Local lint (Prettier, textlint, conflict markers)
 │   │   ├── pull_request_body.py                # Builds a pull request description from the template
@@ -236,6 +237,7 @@ shell-script/
 │   │   ├── cleanup_actions.yml                 # Cache and run cleanup
 │   │   ├── codeql.yml                          # CodeQL security analysis
 │   │   ├── contributors.yml                    # Contributors list generator
+│   │   ├── copyright_year.yml                  # Yearly copyright year update
 │   │   ├── dependency_review.yml               # Dependency review
 │   │   ├── issues.yml                          # Issue automation
 │   │   ├── lint_pull_request.yml               # npm linting for pull requests
@@ -329,6 +331,7 @@ on push, pull request, and scheduled triggers.
 | `cleanup_actions.yml`                | Weekly schedule, manual      | Cleans up old workflow runs and Actions caches                |
 | `codeql.yml`                         | Push, PR, weekly, manual     | CodeQL static analysis for security vulnerabilities           |
 | `contributors.yml`                   | Push to `main`, manual       | Auto-generates `CONTRIBUTORS.md`                              |
+| `copyright_year.yml`                 | Yearly (1 January), manual   | Sets the copyright year of the owner to the current year      |
 | `dependency_review.yml`              | PR, manual                   | Reviews dependency changes for known vulnerabilities          |
 | `issues.yml`                         | Issue events, manual         | Automates issue labeling and triage                           |
 | `lint_pull_request.yml`              | PR, manual                   | Runs `npm run lint` on the changed files                      |
