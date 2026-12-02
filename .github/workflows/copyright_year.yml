@@ -1,0 +1,304 @@
+---
+name: 📅 Update Copyright Year
+
+# Sets the copyright year of the repository owner to the current year on 1 January, so NOTICE, LICENSE, the
+# README, and the other tracked text files always show the right year. The script
+# .github/scripts/copyright_year.py finds "Copyright 2025 Owner" and "© Owner 2025" (and ranges such as
+# "2024-2025"), matches the owner case-insensitively, and leaves the notices of third parties, CHANGELOG.md, and
+# the workflow files alone.
+#
+# The changed files go to the default branch in one signed commit (GraphQL createCommitOnBranch). If the branch
+# does not accept a direct commit (a branch rule), the workflow opens one pull request on chore/copyright-year
+# instead. A run without a change commits nothing. It also runs by hand, with a dry run and another holder name.
+
+on:
+  schedule:
+    - cron: "11 0 1 1 *" # 1 January, 00:11 UTC
+  workflow_dispatch:
+    inputs:
+      holder:
+        description: "Copyright holder (empty: the repository owner)"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Simulation (do not commit)"
+        required: true
+        type: boolean
+        default: false
+
+# No permission for the workflow as a whole. Each job asks for what it needs.
+permissions: {}
+
+concurrency:
+  group: copyright-year-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: 📅 Set the copyright year
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    permissions:
+      contents: write # Commit the changed files through the API.
+      pull-requests: write # Open the pull request when the branch does not accept a direct commit.
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      BASE: ${{ github.event.repository.default_branch }}
+      REVIEWER: ${{ github.repository_owner }}
+      HOLDER: ${{ inputs.holder || github.repository_owner }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      PR_BRANCH: chore/copyright-year
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - name: 🏁 Notify start of process
+        run: |
+          echo "::notice title=Workflow started::📅 Copyright year update for $REPO"
+          echo "::group::ℹ️ Execution context"
+          echo "Repository: $REPO"
+          echo "Event: ${GITHUB_EVENT_NAME}"
+          echo "Holder: $HOLDER"
+          echo "Dry run: $DRY_RUN"
+          echo "::endgroup::"
+
+      - name: 📥 Checkout the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: 📅 Set the copyright year in the files
+        id: files
+        run: |
+          set -Eeuo pipefail
+          echo "::group::📅 Updating the copyright year"
+
+          CHECK=()
+          [[ "$DRY_RUN" == "true" ]] && CHECK=(--check)
+          CHANGED=$(python3 .github/scripts/copyright_year.py --holder "$HOLDER" "${CHECK[@]}")
+          COUNT=$(jq 'length' <<< "$CHANGED")
+
+          {
+            echo "year=$(date -u +%Y)"
+            echo "count=${COUNT}"
+            echo "head=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+          echo "$CHANGED" > "$RUNNER_TEMP/changed.json"
+
+          if [[ "$COUNT" == "0" ]]; then
+            echo "::notice title=Up to date::ℹ️ Every copyright year of $HOLDER is already current"
+          else
+            echo "::notice title=Files to update::📝 ${COUNT} file(s): $(jq -r 'join(", ")' <<< "$CHANGED")"
+          fi
+          echo "::endgroup::"
+
+      - name: 🔏 Commit the files
+        id: commit
+        if: env.DRY_RUN != 'true' && steps.files.outputs.count != '0'
+        env:
+          YEAR: ${{ steps.files.outputs.year }}
+          HEAD_SHA: ${{ steps.files.outputs.head }}
+        run: |
+          set -Eeuo pipefail
+          echo "::group::🔏 Committing the files"
+
+          export MESSAGE="chore(license): update copyright year to ${YEAR}"
+
+          # Writes the GraphQL payload for one signed commit of the changed files on a branch.
+          payload() {
+            python3 - "$1" "$2" <<'PY'
+          import base64
+          import json
+          import os
+          import sys
+
+          branch, expected = sys.argv[1], sys.argv[2]
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "changed.json"), encoding="utf-8") as handle:
+              files = json.load(handle)
+          additions = []
+          for path in files:
+              with open(path, "rb") as handle:
+                  additions.append({"path": path, "contents": base64.b64encode(handle.read()).decode()})
+          query = "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }"
+          payload = {
+              "query": query,
+              "variables": {
+                  "input": {
+                      "branch": {"repositoryNameWithOwner": os.environ["REPO"], "branchName": branch},
+                      "message": {"headline": os.environ["MESSAGE"]},
+                      "expectedHeadOid": expected,
+                      "fileChanges": {"additions": additions},
+                  }
+              },
+          }
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "commit.json"), "w", encoding="utf-8") as handle:
+              json.dump(payload, handle)
+          PY
+          }
+
+          # Commits to a branch and prints the SHA of the new commit, or nothing when the commit is refused.
+          commit_to() {
+            payload "$1" "$2"
+            local response
+            response=$(gh api graphql --input "$RUNNER_TEMP/commit.json" 2>&1 || true)
+            local sha
+            sha=$(jq -r '.data.createCommitOnBranch.commit.oid // empty' <<< "$response" 2>/dev/null || true)
+            if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "$response" > "$RUNNER_TEMP/commit_error.txt"
+              return 0
+            fi
+            echo "$sha"
+          }
+
+          SHA=$(commit_to "$BASE" "$HEAD_SHA")
+          MODE="direct"
+          TARGET="$BASE"
+
+          if [[ -z "$SHA" ]]; then
+            ERROR=$(tr '\n' ' ' < "$RUNNER_TEMP/commit_error.txt")
+            if grep -qiE "expected.*head|does not match|stale" <<< "$ERROR"; then
+              echo "::error title=Branch changed::❌ '$BASE' changed during the run. Run the workflow again: ${ERROR}"
+              exit 1
+            fi
+            echo "::warning title=Direct commit refused::⚠️ '$BASE' does not accept a direct commit; opening a pull request: ${ERROR}"
+
+            # The branch of an earlier run starts again from the default branch.
+            if gh api "repos/$REPO/git/ref/heads/$PR_BRANCH" > /dev/null 2>&1; then
+              gh api --method PATCH "repos/$REPO/git/refs/heads/$PR_BRANCH" \
+                -f "sha=$HEAD_SHA" -F force=true > /dev/null
+            else
+              gh api --method POST "repos/$REPO/git/refs" \
+                -f "ref=refs/heads/$PR_BRANCH" -f "sha=$HEAD_SHA" > /dev/null
+            fi
+
+            SHA=$(commit_to "$PR_BRANCH" "$HEAD_SHA")
+            if [[ -z "$SHA" ]]; then
+              echo "::error title=Commit failed::❌ The files could not be committed to $PR_BRANCH: $(tr '\n' ' ' < "$RUNNER_TEMP/commit_error.txt")"
+              exit 1
+            fi
+            MODE="pull_request"
+            TARGET="$PR_BRANCH"
+          fi
+          echo "::notice title=Commit created::🔏 Commit ${SHA:0:7} on ${TARGET}"
+
+          VERIFIED=$(gh api "repos/${REPO}/commits/${SHA}" --jq '.commit.verification.verified' 2>/dev/null || echo "false")
+          if [[ "$VERIFIED" != "true" ]]; then
+            echo "::warning title=Signature Warning::⚠️ Commit ${SHA:0:7} is not verified"
+          else
+            echo "::notice title=Signature Verified::🔏 Commit ${SHA:0:7} is verified"
+          fi
+
+          # The tree of the new commit must hold exactly the local result.
+          git add -A
+          LOCAL_TREE=$(git write-tree)
+          REMOTE_TREE=$(gh api "repos/$REPO/git/commits/$SHA" --jq '.tree.sha')
+          if [[ "$LOCAL_TREE" != "$REMOTE_TREE" ]]; then
+            echo "::error title=Tree mismatch::❌ The tree of commit ${SHA:0:7} differs from the local result"
+            exit 1
+          fi
+
+          {
+            echo "mode=${MODE}"
+            echo "sha=${SHA}"
+            echo "message=${MESSAGE}"
+          } >> "$GITHUB_OUTPUT"
+          echo "::endgroup::"
+
+      - name: 💾 Open the pull request
+        id: pull_request
+        if: steps.commit.outputs.mode == 'pull_request'
+        env:
+          YEAR: ${{ steps.files.outputs.year }}
+          MESSAGE: ${{ steps.commit.outputs.message }}
+        run: |
+          set -Eeuo pipefail
+          echo "::group::💾 Opening the pull request"
+
+          FILES=$(jq -r 'map("- `" + . + "`") | join("\n")' "$RUNNER_TEMP/changed.json")
+
+          # The description follows .github/pull_request_template.md.
+          PR_BODY=$(python3 .github/scripts/pull_request_body.py \
+            --repo "$REPO" \
+            --type chore \
+            --description "$(printf 'Sets the copyright year of %s to %s in:\n\n%s' "$HOLDER" "$YEAR" "$FILES")" \
+            --steps "$(printf '1. Open the **Files changed** tab.\n2. Check that only the copyright years changed.')" \
+            --notes "$(printf 'Automatically generated by the [Update Copyright Year](%s) workflow.\n\n`%s` does not accept a direct commit, so this pull request carries the change.' "$RUN_URL" "$BASE")")
+
+          EXISTING=$(gh api "repos/$REPO/pulls?head=${REPO%%/*}:${PR_BRANCH}&state=open" --jq '.[0].html_url // empty')
+          if [[ -n "$EXISTING" ]]; then
+            URL="$EXISTING"
+            echo "::notice title=Pull request updated::💾 The open pull request has the new commit: $URL"
+          else
+            URL=$(jq -n --arg t "$MESSAGE" --arg h "$PR_BRANCH" --arg b "$BASE" --arg body "$PR_BODY" \
+              '{title:$t,head:$h,base:$b,body:$body}' |
+              gh api --method POST "repos/$REPO/pulls" --input - --jq '.html_url')
+            echo "::notice title=Pull request opened::💾 The new year is in a pull request: $URL"
+
+            # The author of the pull request cannot review it, so a refusal is only a warning.
+            if ! gh api --method POST "repos/$REPO/pulls/${URL##*/}/requested_reviewers" \
+              -f "reviewers[]=$REVIEWER" > /dev/null 2>&1; then
+              echo "::warning title=Reviewer not requested::⚠️ Review could not be requested from $REVIEWER"
+            fi
+          fi
+          echo "url=${URL}" >> "$GITHUB_OUTPUT"
+          echo "::endgroup::"
+
+      - name: 📊 Generate job summary
+        if: always()
+        env:
+          FILES_STEP: ${{ steps.files.outcome }}
+          COMMIT_STEP: ${{ steps.commit.outcome }}
+          PR_STEP: ${{ steps.pull_request.outcome }}
+          YEAR: ${{ steps.files.outputs.year }}
+          COUNT: ${{ steps.files.outputs.count }}
+          MODE: ${{ steps.commit.outputs.mode }}
+          PR_URL: ${{ steps.pull_request.outputs.url }}
+          OVERALL: ${{ job.status == 'success' && '✅' || '❌' }}
+        run: |
+          set -Eeuo pipefail
+          echo "::group::📊 Generating Summary Report"
+
+          status() {
+            case "$1" in
+              success) echo "✅ Success" ;;
+              failure) echo "❌ Failed" ;;
+              cancelled) echo "⚠️ Cancelled" ;;
+              *) echo "⏭️ Skipped" ;;
+            esac
+          }
+
+          case "${MODE:-}" in
+            direct) RESULT="Committed to the default branch" ;;
+            pull_request) RESULT="Pull request: ${PR_URL}" ;;
+            *) if [[ "$DRY_RUN" == "true" ]]; then RESULT="Simulation, nothing committed"; else RESULT="Nothing to do"; fi ;;
+          esac
+
+          cat <<EOF >> "$GITHUB_STEP_SUMMARY"
+          ## ${OVERALL} Copyright Year Summary
+
+          Execution completed at: $(date -u)
+
+          ### 📈 Execution Results
+
+          | Step                    | Result                   |
+          | :---------------------- | :----------------------- |
+          | 📅 Set the year         | $(status "$FILES_STEP")  |
+          | 🔏 Commit the files     | $(status "$COMMIT_STEP") |
+          | 💾 Open a pull request  | $(status "$PR_STEP")     |
+
+          ### ⚙️ Runtime Configuration
+
+          - **Holder:** ${HOLDER}
+          - **Year:** ${YEAR:-unknown}
+          - **Files changed:** ${COUNT:-0}
+          - **Dry run:** ${DRY_RUN}
+          - **Result:** ${RESULT}
+
+          - Workflow Run: [View Details](${RUN_URL})
+          EOF
+
+          echo "::endgroup::"
