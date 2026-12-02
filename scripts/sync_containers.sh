@@ -2,8 +2,8 @@
 
 # Filename: sync_containers.sh
 # Author: GJS (homelab-alpha)
-# Date: 2025-02-23T08:43:46+01:00
-# Version: 1.0.0
+# Date: 2026-12-02T16:00:00+01:00
+# Version: 1.0.1
 
 # Description:
 # This script is designed to synchronize Docker container images from a predefined list.
@@ -51,7 +51,7 @@ display_help() {
   echo "================================================================================"
   echo
   echo "Usage:"
-  echo "  ./container_sync.sh [options]"
+  echo "  ./sync_containers.sh [options]"
   echo
   echo "Options:"
   echo "  1. --update   : Synchronize Docker containers"
@@ -190,7 +190,7 @@ while true; do
     ;;
   q | --quit)
     echo
-    echo "Exiting the script Goodbye!."
+    echo "Exiting the script. Goodbye!"
     echo
     echo "Thank you for using the Docker Container Sync Tool."
     # Exiting the script
