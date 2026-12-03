@@ -42,7 +42,8 @@ any other type.
 `fix(security)` goes to the **Security** category of the changelog.
 
 `hotfix` is a branch prefix, not a type. An urgent fix on a `hotfix/` branch has
-the type `fix`.
+the type `fix`. It is listed under **Hotfixes** in the changelog, and is
+released with the Release Manager bump type `hotfix`.
 
 ## Choose the Type
 

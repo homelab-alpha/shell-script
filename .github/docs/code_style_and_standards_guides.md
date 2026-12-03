@@ -464,14 +464,16 @@ bot. All entries of one run go in one commit.
 
 **Categories to use (in order):**
 
-| Category     | When to use                                       |
-| :----------- | :------------------------------------------------ |
-| `Added`      | New features or capabilities                      |
-| `Changed`    | Changes to existing functionality                 |
-| `Deprecated` | Features that will be removed in a future release |
-| `Removed`    | Features removed in this release                  |
-| `Fixed`      | Bugfixes                                          |
-| `Security`   | Security fixes or vulnerability disclosures       |
+| Category           | When to use                                       |
+| :----------------- | :------------------------------------------------ |
+| `Breaking Changes` | Changes that need action from the user            |
+| `Added`            | New features or capabilities                      |
+| `Changed`          | Changes to existing functionality                 |
+| `Deprecated`       | Features that will be removed in a future release |
+| `Removed`          | Features removed in this release                  |
+| `Hotfixes`         | Urgent fixes from a `hotfix/` branch              |
+| `Fixed`            | Bugfixes                                          |
+| `Security`         | Security fixes or vulnerability disclosures       |
 
 **Rules:**
 
@@ -505,7 +507,10 @@ type decides the category:
 
 The last three rows only count for pull requests of a person. Pull requests of a
 bot (the release, the contributors list, dependency updates) are left out. A `!`
-directly before the colon marks a breaking change. A commit that was pushed to
+directly before the colon, or a `BREAKING CHANGE:` footer in the description,
+marks a breaking change: it goes to `Breaking Changes`, whatever its type, with
+the footer text below it. Any other pull request from a `hotfix/` branch goes to
+`Hotfixes`. Update Changelog uses the same rules. A commit that was pushed to
 `main` without a pull request is listed on its own, under `Changed` when its
 subject has no type.
 
