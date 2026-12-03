@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - feat(github): add accessibility checks [545cb64](https://github.com/homelab-alpha/shell-script/commit/545cb64ff082666720007e2bef4e6c9021b99772) by [@homelab-alpha](https://github.com/homelab-alpha)
 - feat(scripts): support NO_COLOR [3f049ca](https://github.com/homelab-alpha/shell-script/commit/3f049ca70c00ff34f1a527e85c3a02ec52a20406) by [@homelab-alpha](https://github.com/homelab-alpha)
 - feat(ci): add yearly copyright year update [30ba054](https://github.com/homelab-alpha/shell-script/commit/30ba0547033dc384bdcf4faa2f7f3b5c61e07960) by [@homelab-alpha](https://github.com/homelab-alpha)
+- feat(release): add hotfix, coldfix and breaking [b8c0ad5](https://github.com/homelab-alpha/shell-script/commit/b8c0ad50db89737400e2376f61a8fca8949a4020) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Changed
 
