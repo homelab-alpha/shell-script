@@ -1,9 +1,14 @@
 ---
 name: 🚀 Release Manager
 
-# Publishes a release (README.md, "Option A", step 7). The inputs bump_type (testing, patch, minor,
-# major) and release_type (alpha, beta, rc, release) decide the version, counted from the last tag;
-# alpha, beta, and rc are prereleases. It writes the release notes from the text under [Unreleased]
+# Publishes a release (README.md, "Option A", step 7). The inputs bump_type (testing, hotfix,
+# coldfix, patch, minor, major) and release_type (alpha, beta, rc, release) decide the version,
+# counted from the last tag; alpha, beta, and rc are prereleases. A hotfix is an urgent patch of the
+# last release, published at once (release type release). A cold fix is a planned patch of the last
+# release that is tested first (release type alpha, beta, or rc). A breaking change (a "!" before
+# the colon of a title, or a "BREAKING CHANGE:" footer) is listed first in the notes, is announced
+# with a warning, and stops the run when the bump does not raise the major version (the minor
+# version before v1.0.0). Pull requests from a hotfix/ branch are listed under Hotfixes. It writes the release notes from the text under [Unreleased]
 # in CHANGELOG.md or, when that is empty, from the pull requests merged since the last tag. It
 # creates the GitHub release and posts an announcement to GitHub Discussions (category
 # "Announcements"). For release_type release it first makes a commit that updates CHANGELOG.md and
@@ -24,6 +29,8 @@ on:
         default: testing
         options:
           - testing
+          - hotfix
+          - coldfix
           - patch
           - minor
           - major
@@ -102,11 +109,13 @@ jobs:
           # The last tag by version, with a prerelease (v0.1.0-rc.1) below its release
           # (v0.1.0) and alpha below beta below rc. The init baseline v0.0.0 is no release:
           # it ranks below every prerelease, so v0.0.0-alpha.1 is the last tag after it.
-          LAST_TAG=$(git tag | python3 -c '
+          # The script prints the last tag and the last release, or "-" for none.
+          TAGS=$(git tag | python3 -c '
           import re
           import sys
 
           best, best_key = "", None
+          stable, stable_key = "", None
           for tag in sys.stdin.read().split():
               match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z]+)\.(\d+))?", tag)
               if not match:
@@ -120,27 +129,56 @@ jobs:
                   rank = (1, "", 0)
               if best_key is None or (version, rank) > best_key:
                   best, best_key = tag, (version, rank)
-          print(best)
+              # The last release (no prerelease, not the baseline) is the base of a hotfix or a cold fix.
+              if rank[0] == 1 and (stable_key is None or version > stable_key):
+                  stable, stable_key = tag, version
+          print(best or "-", stable or "-")
           ')
-          [[ -z "$LAST_TAG" ]] && LAST_TAG="v0.0.0"
+          read -r LAST_TAG LAST_STABLE <<< "$TAGS"
+          [[ "$LAST_TAG" == "-" ]] && LAST_TAG="v0.0.0"
+          [[ "$LAST_STABLE" == "-" ]] && LAST_STABLE=""
 
-          echo "Current tag: $LAST_TAG"
+          echo "Current tag:  $LAST_TAG"
+          echo "Last release: ${LAST_STABLE:-none}"
 
-          if [[ "$LAST_TAG" =~ ^v?([0-9]+)\.([0-9]+)\.([0-9]+)(-([a-zA-Z]+)\.([0-9]+))?$ ]]; then
+          # A hotfix and a cold fix patch the last release, not the last prerelease.
+          BASE_TAG="$LAST_TAG"
+          if [[ "$BUMP_TYPE" == "hotfix" || "$BUMP_TYPE" == "coldfix" ]]; then
+            if [[ -z "$LAST_STABLE" ]]; then
+              echo "::error title=No release::❌ There is no release yet, so '$BUMP_TYPE' has nothing to fix. Use patch, minor, or major."
+              exit 1
+            fi
+            if [[ "$BUMP_TYPE" == "hotfix" && "$RELEASE_TYPE" != "release" ]]; then
+              echo "::error title=Hotfix is a release::❌ A hotfix is published at once: use the release type 'release'. For a fix that is tested first, use 'coldfix'."
+              exit 1
+            fi
+            if [[ "$BUMP_TYPE" == "coldfix" && "$RELEASE_TYPE" == "release" ]]; then
+              echo "::error title=Cold fix is a prerelease::❌ A cold fix is tested first: use the release type alpha, beta, or rc, then 'testing' to continue it. For an urgent fix, use 'hotfix'."
+              exit 1
+            fi
+            # 'testing' continues the newest tag, so a cold fix cannot start next to an open prerelease.
+            if [[ "$BUMP_TYPE" == "coldfix" && "$LAST_TAG" != "$LAST_STABLE" ]]; then
+              echo "::error title=Prerelease open::❌ The prerelease $LAST_TAG is newer than the release $LAST_STABLE. Continue it with 'testing', or use 'hotfix'."
+              exit 1
+            fi
+            BASE_TAG="$LAST_STABLE"
+          fi
+
+          if [[ "$BASE_TAG" =~ ^v?([0-9]+)\.([0-9]+)\.([0-9]+)(-([a-zA-Z]+)\.([0-9]+))?$ ]]; then
             MAJOR="${BASH_REMATCH[1]}"
             MINOR="${BASH_REMATCH[2]}"
             PATCH="${BASH_REMATCH[3]}"
             STAGE_NAME="${BASH_REMATCH[5]:-}"
             STAGE_NUM="${BASH_REMATCH[6]:-0}"
           else
-            echo "::warning title=Tag Format::⚠️ Tag $LAST_TAG is non-standard. Resetting to v0.0.0 logic."
+            echo "::warning title=Tag Format::⚠️ Tag $BASE_TAG is non-standard. Resetting to v0.0.0 logic."
             MAJOR=0; MINOR=0; PATCH=0; STAGE_NAME=""; STAGE_NUM=0
           fi
 
           case "$BUMP_TYPE" in
             major)   MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0; STAGE_NUM=0 ;;
             minor)   MINOR=$((MINOR + 1)); PATCH=0; STAGE_NUM=0 ;;
-            patch)   PATCH=$((PATCH + 1)); STAGE_NUM=0 ;;
+            patch | hotfix | coldfix) PATCH=$((PATCH + 1)); STAGE_NUM=0 ;;
             testing)
               # Continue the prerelease of the last tag. A new stage (alpha to beta)
               # starts again at 1. Without a prerelease there is nothing to continue.
@@ -168,10 +206,11 @@ jobs:
 
           {
             echo "new_tag=${NEW_VERSION}"
-            echo "old_tag=${LAST_TAG}"
+            echo "old_tag=${BASE_TAG}"
+            echo "last_release=${LAST_STABLE}"
           } >> "$GITHUB_OUTPUT"
 
-          echo "::notice title=Version Computed::🔢 Target: ${NEW_VERSION} (from ${LAST_TAG})"
+          echo "::notice title=Version Computed::🔢 Target: ${NEW_VERSION} (from ${BASE_TAG})"
           echo "::endgroup::"
 
       - name: 🔎 Check that the release can start
@@ -210,12 +249,14 @@ jobs:
         env:
           OLD_TAG: ${{ steps.versioning.outputs.old_tag }}
           NEW_TAG: ${{ steps.versioning.outputs.new_tag }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           set -Eeuo pipefail
           echo "::group::📝 Creating release notes"
 
           python3 - <<'PY'
           import datetime
+          import json
           import os
           import re
           import subprocess
@@ -232,10 +273,18 @@ jobs:
           # or one that is not in the list) and a title without a type are Changed too,
           # but only when a person made the pull request: the pull requests of a bot
           # (the release, the contributors list, dependency updates) are left out.
-          CATEGORIES = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
+          # A breaking change ("!" before the colon, or a "BREAKING CHANGE:" footer in
+          # the pull request or the commit) goes to Breaking Changes, with the text of
+          # the footer below it. Any other pull request from a hotfix/ branch goes to
+          # Hotfixes.
+          CATEGORIES = (
+              "Breaking Changes", "Added", "Changed", "Deprecated", "Removed", "Hotfixes", "Fixed", "Security"
+          )
           SUBJECT = re.compile(
               r"^(?P<type>[a-z]+)(?:\((?P<scope>[^)]*)\))?(?P<bang>!)?: (?P<text>.+)$"
           )
+          FOOTER = re.compile(r"^BREAKING[ -]CHANGE: *(?P<text>\S.*)$", re.MULTILINE)
+          MERGE_HEAD = re.compile(r"^Merge pull request #\d+ from [^/\s]+/(?P<head>\S+)")
 
 
           # A GitHub mention (@user, @org/team) outside a code span and not part of a word, an email address, a URL,
@@ -291,30 +340,51 @@ jobs:
               title = subject
               login = ""
               bot = author_name.endswith("[bot]")
+              head_match = MERGE_HEAD.match(subject)
+              head = head_match["head"] if head_match else ""
+              texts = [body]
               if number:
-                  code, out = run("gh", "api", f"repos/{repo}/pulls/{number}", "--jq", '[.title, .user.login, .user.type] | join("\u001f")')
-                  fields = out.strip("\n").split("\x1f") if code == 0 else []
-                  if len(fields) == 3 and fields[0]:
-                      title, login, user_type = fields
-                      bot = user_type == "Bot" or login.endswith("[bot]")
+                  code, out = run(
+                      "gh", "api", f"repos/{repo}/pulls/{number}",
+                      "--jq", "{title, login: .user.login, type: .user.type, head: .head.ref, body}",
+                  )
+                  try:
+                      pull = json.loads(out) if code == 0 else {}
+                  except json.JSONDecodeError:
+                      pull = {}
+                  if pull.get("title"):
+                      title, login = pull["title"], pull.get("login") or ""
+                      bot = pull.get("type") == "Bot" or login.endswith("[bot]")
+                      head = pull.get("head") or head
+                      texts.append(pull.get("body") or "")
                   elif merge:
                       title = body.strip().splitlines()[0] if body.strip() else subject
                   title = re.sub(r" \(#\d+\)$", "", title)
               elif len(parents.split()) > 1:
                   continue
+              else:
+                  # A direct commit on the branch the workflow runs on, such as hotfix/login.
+                  head = head or os.environ.get("REF_NAME", "")
 
               match = SUBJECT.match(title)
-              if match:
+              footers = [m["text"].strip() for text in texts for m in FOOTER.finditer(text.replace("\r", ""))]
+              footers = list(dict.fromkeys(footers))
+              if (match and match["bang"]) or footers:
+                  name = "Breaking Changes"
+              elif match:
                   name = category(match["type"], match["scope"], bot)
               else:
                   # A title without a conventional type is a change of a person, unless a bot made it.
                   name = None if bot else "Changed"
               if name is None:
                   continue
+              if name != "Breaking Changes" and head.startswith("hotfix/"):
+                  name = "Hotfixes"
 
               commit = f"[{sha[:7]}](https://github.com/{repo}/commit/{sha})"
               by = f" by [@{login}](https://github.com/{login})" if login and not bot else ""
               entries[name].append(f"- {escape_mentions(title)} {commit}{by}")
+              entries[name] += [f"  - {escape_mentions(text)}" for text in footers]
 
 
           def render():
@@ -339,7 +409,11 @@ jobs:
           with open("release_notes.md", "w", encoding="utf-8") as handle:
               handle.write("\n".join(notes).rstrip("\n") + "\n")
 
-          print(f"Entries in range: {seen}; listed: {sum(len(v) for v in entries.values())}")
+          breaking = sum(1 for line in entries["Breaking Changes"] if line.startswith("- "))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"breaking={breaking}\n")
+          print(f"Entries in range: {seen}; listed: {sum(1 for v in entries.values() for l in v if l.startswith('- '))}")
+          print(f"Breaking changes: {breaking}")
           PY
 
           echo "::notice title=Release Notes::📝 Release notes generated for ${NEW_TAG}"
@@ -412,6 +486,12 @@ jobs:
 
 
           curated = escape_mentions(drop_empty_sections("\n".join(unreleased).strip("\n")))
+
+          # The breaking changes written under [Unreleased] count for the bump check too.
+          section = re.search(r"^### Breaking Changes[ \t]*\n(?P<body>.*?)(?=^### |\Z)", curated, re.M | re.S | re.I)
+          curated_breaking = len(re.findall(r"^[-*] ", section["body"], re.M)) if section else 0
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"breaking={curated_breaking}\n")
           generated = pathlib.Path("changelog_entry.tmp").read_text(encoding="utf-8").splitlines()
           if curated.strip():
               source, body = "the [Unreleased] text", curated
@@ -443,6 +523,52 @@ jobs:
           fi
 
           echo "::notice title=Changelog Updated::📖 CHANGELOG.md updated successfully"
+          echo "::endgroup::"
+
+      - name: 💥 Check the bump for breaking changes
+        # A breaking change needs a new major version (a new minor version before v1.0.0). This
+        # check runs in a dry run too, so a dry run shows a bump that is too low.
+        id: breaking
+        shell: bash
+        env:
+          NEW_TAG: ${{ steps.versioning.outputs.new_tag }}
+          LAST_RELEASE: ${{ steps.versioning.outputs.last_release }}
+          FROM_PULLS: ${{ steps.release_notes.outputs.breaking }}
+          FROM_UNRELEASED: ${{ steps.changelog.outputs.breaking }}
+        run: |
+          set -Eeuo pipefail
+          echo "::group::💥 Breaking changes"
+
+          COUNT=$(( ${FROM_PULLS:-0} > ${FROM_UNRELEASED:-0} ? ${FROM_PULLS:-0} : ${FROM_UNRELEASED:-0} ))
+          echo "count=${COUNT}" >> "$GITHUB_OUTPUT"
+          echo "Breaking changes: ${COUNT} (pull requests: ${FROM_PULLS:-0}, [Unreleased]: ${FROM_UNRELEASED:-0})"
+
+          if [[ "$COUNT" -eq 0 ]]; then
+            echo "::notice title=No breaking changes::✅ No breaking changes in ${NEW_TAG}"
+            echo "::endgroup::"
+            exit 0
+          fi
+
+          [[ "$NEW_TAG" =~ ^v?([0-9]+)\.([0-9]+)\. ]]
+          NEW_MAJOR="${BASH_REMATCH[1]}"
+          NEW_MINOR="${BASH_REMATCH[2]}"
+          OLD_MAJOR=0
+          OLD_MINOR=0
+          if [[ "${LAST_RELEASE}" =~ ^v?([0-9]+)\.([0-9]+)\. ]]; then
+            OLD_MAJOR="${BASH_REMATCH[1]}"
+            OLD_MINOR="${BASH_REMATCH[2]}"
+          fi
+
+          if [[ -z "$LAST_RELEASE" ]]; then
+            echo "::warning title=Breaking changes::⚠️ ${COUNT} breaking change(s) in ${NEW_TAG}, the first release"
+          elif (( NEW_MAJOR > OLD_MAJOR )) || (( OLD_MAJOR == 0 && NEW_MAJOR == 0 && NEW_MINOR > OLD_MINOR )); then
+            echo "::warning title=Breaking changes::⚠️ ${COUNT} breaking change(s) in ${NEW_TAG}"
+          else
+            NEED="major"
+            (( OLD_MAJOR == 0 )) && NEED="minor or major"
+            echo "::error title=Bump too low::❌ ${NEW_TAG} has ${COUNT} breaking change(s), but does not raise the version of ${LAST_RELEASE} enough. Use the bump type ${NEED}."
+            exit 1
+          fi
           echo "::endgroup::"
 
       - name: 📦 Update package versions
@@ -708,6 +834,7 @@ jobs:
         shell: bash
         env:
           NEW_TAG: ${{ steps.versioning.outputs.new_tag }}
+          BREAKING_COUNT: ${{ steps.breaking.outputs.count || '0' }}
         run: |
           set -Eeuo pipefail
           echo "::group::📣 Posting announcement to GitHub Discussions"
@@ -747,12 +874,36 @@ jobs:
 
           RELEASE_NOTES_BODY=$(cat release_notes.md)
 
-          ANNOUNCEMENT_TITLE="🚀 Release ${NEW_TAG}"
+          case "$BUMP_TYPE" in
+            hotfix)
+              ANNOUNCEMENT_TITLE="🚑 Hotfix ${NEW_TAG}"
+              INTRO="**${NEW_TAG}** is a hotfix: an urgent fix of the last release. Please update soon."
+              ;;
+            coldfix)
+              ANNOUNCEMENT_TITLE="🧊 Cold fix ${NEW_TAG}"
+              INTRO="**${NEW_TAG}** is a cold fix: a planned fix of the last release, ready for testing."
+              ;;
+            *)
+              ANNOUNCEMENT_TITLE="🚀 Release ${NEW_TAG}"
+              INTRO="We are happy to announce the release of **${NEW_TAG}**."
+              ;;
+          esac
+
+          WARNING=""
+          if [[ "${BREAKING_COUNT}" != "0" ]]; then
+            ANNOUNCEMENT_TITLE="${ANNOUNCEMENT_TITLE} (breaking changes)"
+            WARNING="> [!WARNING]
+          >
+          > This release has ${BREAKING_COUNT} breaking change(s). Read **Breaking Changes** below before you
+          > update: existing functionality behaves differently.
+          "
+          fi
 
           ANNOUNCEMENT_BODY="## 📣 ${NEW_TAG} has been released!
 
-          We are happy to announce the release of **${NEW_TAG}**.
+          ${INTRO}
 
+          ${WARNING}
           ${RELEASE_NOTES_BODY}
 
           ---
@@ -802,6 +953,8 @@ jobs:
           STEP_CHANGELOG_PR_OUTCOME: ${{ steps.changelog_pr.outcome }}
           STEP_RELEASE_COMMIT_OUTCOME: ${{ steps.release_commit.outcome }}
           RELEASE_COMMIT_SHA: ${{ steps.release_commit.outputs.sha || '' }}
+          BREAKING_OUTCOME: ${{ steps.breaking.outcome }}
+          BREAKING_COUNT: ${{ steps.breaking.outputs.count || '0' }}
           STEP_PUSH_STEP_OUTCOME: ${{ steps.push_step.outcome }}
           STEP_ANNOUNCEMENT_OUTCOME: ${{ steps.announcement.outcome }}
         run: |
@@ -850,6 +1003,14 @@ jobs:
             PR_LINK=" — [View PR](${PR_URL})"
           fi
 
+          case "${BREAKING_OUTCOME}" in
+            success)
+              if [[ "${BREAKING_COUNT}" == "0" ]]; then BRK_STATUS="✅ None"; else BRK_STATUS="⚠️ ${BREAKING_COUNT} found"; fi
+              ;;
+            skipped | "") BRK_STATUS="⏭️ Skipped" ;;
+            *) BRK_STATUS="❌ Bump too low" ;;
+          esac
+
           EXEC_TIME="$(date -u)"
 
           PR_NOTE=""
@@ -868,6 +1029,7 @@ jobs:
           | :--------------- | :----------------------: | :------------------ |
           | 🔢 Versioning    | ${VER_STATUS}            | Calculate New Tag   |
           | 📖 Documentation | ${LOG_STATUS}            | Generate Changelog  |
+          | 💥 Breaking      | ${BRK_STATUS}            | Check the Bump      |
           | 🔏 Commit        | ${COMMIT_STATUS}         | Version and Tag     |
           | 💾 Pull Request  | ${PR_STATUS}${PR_LINK}   | Create Changelog PR |
           | 🚀 Distribution  | ${REL_STATUS}            | GH CLI Release      |
@@ -875,7 +1037,7 @@ jobs:
 
           ### ⚙️ Runtime Configuration
 
-          - **Current Tag:** \`${OLD_TAG}\`
+          - **Base Tag:** \`${OLD_TAG}\`
           - **Target Tag:** \`${NEW_TAG}\`
           - **Bump Mode:** \`${BUMP_TYPE}\`
           - **Release Type:** \`${RELEASE_TYPE}\`

@@ -10,7 +10,10 @@ name: 📖 Update Changelog
 # contributor of the release; only the author link mentions someone.
 # The entry goes under the Keep a Changelog category of the type of the title
 # (feat is Added, fix is Fixed, fix(security) is Security, the other types are
-# Changed). Pull requests of a bot are skipped. The Release Manager workflow
+# Changed). A breaking change (a "!" before the colon, or a "BREAKING CHANGE:"
+# footer in the description) goes under Breaking Changes, with the text of the
+# footer below it. Any other pull request from a hotfix/ branch goes under
+# Hotfixes. Pull requests of a bot are skipped. The Release Manager workflow
 # moves the [Unreleased] entries to the section of the new version.
 #
 # The workflow runs every 8 hours, so a busy day gives one commit (or one pull
@@ -91,8 +94,11 @@ jobs:
           repo = os.environ["REPO"]
           path = "CHANGELOG.md"
 
-          CATEGORIES = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
+          CATEGORIES = (
+              "Breaking Changes", "Added", "Changed", "Deprecated", "Removed", "Hotfixes", "Fixed", "Security"
+          )
           SUBJECT = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^)]*)\))?(?P<bang>!)?: (?P<text>.+)$")
+          FOOTER = re.compile(r"^BREAKING[ -]CHANGE: *(?P<text>\S.*)$", re.MULTILINE)
 
 
           def note(level, title, message):
@@ -208,7 +214,7 @@ jobs:
           code, out, err = gh(
               "pr", "list", "--repo", repo, "--state", "merged", "--base", base,
               "--search", f"merged:>={since}", "--limit", "200",
-              "--json", "number,title,author,mergedAt,mergeCommit",
+              "--json", "number,title,author,mergedAt,mergeCommit,headRefName,body",
           )
           if code != 0:
               fail(f"The merged pull requests could not be read: {err.strip()}", "Pull requests not readable")
@@ -242,11 +248,18 @@ jobs:
                   title = " ".join(pr["title"].split())
                   title = re.sub(r" \(#\d+\)$", "", title)
                   match = SUBJECT.match(title)
-                  name = category(match["type"], match["scope"]) if match else "Changed"
+                  footers = list(dict.fromkeys(m["text"].strip() for m in FOOTER.finditer((pr.get("body") or "").replace("\r", ""))))
+                  if (match and match["bang"]) or footers:
+                      name = "Breaking Changes"
+                  elif (pr.get("headRefName") or "").startswith("hotfix/"):
+                      name = "Hotfixes"
+                  else:
+                      name = category(match["type"], match["scope"]) if match else "Changed"
                   entry = (
                       f"- {escape_mentions(title)} [{sha[:7]}](https://github.com/{repo}/commit/{sha})"
                       f" by [@{login}](https://github.com/{login})"
                   )
+                  entry += "".join(f"\n  - {escape_mentions(text)}" for text in footers)
                   text = add_entry(text, name, entry)
                   if text is None:
                       return None, added
@@ -353,7 +366,7 @@ jobs:
               code, out, err = put(base, new_text, sha, message)
               if code == 0:
                   for entry in added:
-                      note("notice", "Entry added", f"📖 Added to {path} on '{base}': {entry}")
+                      note("notice", "Entry added", f"📖 Added to {path} on '{base}': {entry.splitlines()[0]}")
                   output(mode="direct", count=len(added))
                   sys.exit(0)
 
