@@ -862,7 +862,7 @@ cat <<EOL >"$dir_path/Dockerfile"
 
 EOL
 
-# Add content to READEME.md
+# Add content to README.md
 cat <<EOL >"$dir_path/README.md"
 # Welcome to ${container_name} README
 

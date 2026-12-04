@@ -6,7 +6,7 @@
 # Version: 1.0
 
 # Description: This script facilitates local linting of code repositories using
-# the Github Super Linter tool. It wraps the Super Linter Docker container,
+# the GitHub Super Linter tool. It wraps the Super Linter Docker container,
 # providing options for linting either a local Git repository or a specific folder.
 
 # Usage: ./super_linter.sh

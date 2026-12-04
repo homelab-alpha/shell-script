@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Filename: cronjob_template.sh
-# Author: GJS (homelab-aplha)
+# Author: GJS (homelab-alpha)
 # Date: 2026-10-28T12:10:35+01:00
 # Version: 1.0.2
 
@@ -14,7 +14,7 @@
 # - Execute the script with root privileges using 'sudo'.
 
 # Example:
-# sudo crontabe -e
+# sudo crontab -e
 # Example of a cronjob definition:
 # ┌─────────────── minute (0 - 59)
 # │ ┌───────────── hour (0 - 23)

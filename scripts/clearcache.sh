@@ -1,17 +1,17 @@
 #!/bin/bash
 
 # Filename: clearcache.sh
-# Author: GJS (homelab-aplha)
+# Author: GJS (homelab-alpha)
 # Date: 2024-05-18T12:08:45+02:00
 # Version: 1.0
 
-# Description: This script drop clean caches, as well as reclaimable slab
+# Description: This script drops clean caches, as well as reclaimable slab
 # objects like dentries and inodes.
 
 # Usage: sudo ./clearcache.sh
 
 # Example:
-# sudo crontabe -e
+# sudo crontab -e
 # Example of a cronjob definition:
 # ┌─────────────── minute (0 - 59)
 # │ ┌───────────── hour (0 - 23)
