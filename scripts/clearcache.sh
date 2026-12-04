@@ -5,29 +5,23 @@
 # Date: 2024-05-18T12:08:45+02:00
 # Version: 1.0
 
-# Description: This script drops clean caches, as well as reclaimable slab
-# objects like dentries and inodes.
+# Description: This script writes the file system buffers to disk (sync) and
+# then drops the clean page cache (echo 1 > /proc/sys/vm/drop_caches).
 
 # Usage: sudo ./clearcache.sh
 
 # Example:
-# sudo crontab -e
-# Example of a cronjob definition:
-# ┌─────────────── minute (0 - 59)
-# │ ┌───────────── hour (0 - 23)
-# │ │ ┌─────────── day of the month (1 - 31)
-# │ │ │ ┌───────── month (1 - 12) OR jan,feb,mar,apr ...
-# │ │ │ │ ┌─────── day of the week (0 - 6) (Sunday=0 or 7) OR sun,mon,tue,wed,thu,fri,sat
-# │ │ │ │ │ ┌───── username that runs the command
-# │ │ │ │ │ │ ┌─── command to execute (e.g., '/bin/command')
-# │ │ │ │ │ │ │ ┌─ full path to your script or executable
-# │ │ │ │ │ │ │ │
-# * * * * *   / /   Placeholder for cronjob configuration
+# Open the crontab of root with "sudo crontab -e" and add a line such as:
 #
-# Example with specified range and interval:
-# This cron job will run every 3 hours from 07:00 to 23:00
+#   10 7-23/3 * * * /bin/bash /path/to/clearcache.sh
 #
-# 10 07-23/3 * * * /bin/bash /pad/to/.bash_script/clearcache_ping.sh
+# This runs the script at minute 10 of every third hour from 07:00 to 23:00
+# (07:10, 10:10, 13:10, 16:10, 19:10, and 22:10).
+#
+# The five time fields are: minute (0-59), hour (0-23), day of the month
+# (1-31), month (1-12 or jan-dec), and day of the week (0-7, where 0 and 7 are
+# Sunday, or sun-sat). The system crontab /etc/crontab has a user name field
+# after the time fields; a crontab made with "crontab -e" does not.
 
 # Path to log directory and file
 log_dir="$HOME/.bash_script"
@@ -75,7 +69,7 @@ fi
 # Synchronize the file system
 sync
 
-# Check if /proc/sys/vm/drop_caches exists before writing 1
+# 1 drops the page cache only. 2 would drop dentries and inodes, 3 both.
 if [ -e /proc/sys/vm/drop_caches ]; then
   echo 1 >/proc/sys/vm/drop_caches
   log_message "INFO: File system caches have been cleared."
@@ -89,4 +83,3 @@ fi
 log_message "INFO: Script execution completed successfully."
 log_message "=== end of the log ==="
 
-# End of script

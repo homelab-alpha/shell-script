@@ -47,7 +47,7 @@ if [[ ! "$container_name" =~ ^[a-zA-Z0-9_-]+$ ]]; then
   exit 1
 fi
 
-# Specify base directory for Docker containers (configurable)
+# Base directory for the Docker projects. Change it here to use another folder.
 base_dir="${HOME}/Docker"
 dir_path="$base_dir/$container_name"
 
@@ -57,7 +57,7 @@ if [ -d "$dir_path" ]; then
   exit 1
 fi
 
-# # Create the required directories
+# Create the required directories
 declare -a directories=(
   "notes"
 )

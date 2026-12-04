@@ -8,11 +8,10 @@
 # Description: This script checks the availability of a given URL using both
 # HTTP and HTTPS protocols.
 
-# Example usage:
-# This script can be executed by providing a URL as an argument.
-# It checks the availability of the URL using both HTTP and HTTPS protocols.
-# To use it, simply execute it in a terminal and provide the URL as an argument:
-# ./health_check.sh example.com
+# Usage: source this file, then run: health-check <host>
+# Example: health-check example.com
+#
+# HTTPS is tried first. HTTP is only tried when HTTPS fails.
 
 function health-check() {
   green="\e[32m"

@@ -29,11 +29,9 @@ log_error() {
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
 }
 
-# Start logging the execution
 log "─────────────────────────────────────────────────"
 log "Script execution started."
 
-# Check if Sass is already installed and log the current version
 log "Checking current installed version of Sass (if available)..."
 if command -v sass &>/dev/null; then
   log "Sass version: $(sass --version)"
@@ -41,7 +39,6 @@ else
   log "Sass is not currently installed."
 fi
 
-# Fetch the latest release version of Dart Sass from the GitHub API
 log "Fetching the latest version of Dart Sass from the GitHub API..."
 LATEST_VERSION=$(curl -s https://api.github.com/repos/sass/dart-sass/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 
@@ -60,7 +57,6 @@ log "Constructed download URL: $DOWNLOAD_URL"
 DOWNLOAD_DIR="$HOME/Downloads"
 log "Download directory: $DOWNLOAD_DIR"
 
-# Download the Dart Sass tarball to the specified directory
 log "Downloading Dart Sass version ${LATEST_VERSION}..."
 echo
 if ! wget "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/dart-sass-${LATEST_VERSION}-linux-x64.tar.gz"; then
@@ -70,20 +66,16 @@ fi
 echo
 log "Successfully downloaded Dart Sass version ${LATEST_VERSION} to $DOWNLOAD_DIR."
 
-# Extract the downloaded tarball
 log "Extracting Dart Sass files..."
 tar -xzf "$DOWNLOAD_DIR/dart-sass-${LATEST_VERSION}-linux-x64.tar.gz" -C "$DOWNLOAD_DIR"
 echo
 
-# Ensure that the target installation directory exists
 log "Ensuring target directory exists: /usr/local/dart-sass"
 sudo mkdir -p /usr/local/dart-sass
 
-# Remove any existing installation in the target directory to avoid conflicts
 log "Removing any existing Dart Sass installation in /usr/local/dart-sass..."
 sudo rm -rf /usr/local/dart-sass/*
 
-# Install Dart Sass by moving the extracted files to the target directory
 log "Installing Dart Sass to /usr/local/dart-sass..."
 if ! sudo mv "$DOWNLOAD_DIR/dart-sass"/* /usr/local/dart-sass/; then
   log_error "Failed to move Dart Sass files to /usr/local/dart-sass. Exiting."
@@ -91,7 +83,6 @@ if ! sudo mv "$DOWNLOAD_DIR/dart-sass"/* /usr/local/dart-sass/; then
 fi
 log "Dart Sass version ${LATEST_VERSION} installed successfully."
 
-# Clean up the temporary files after installation
 log "Cleaning up temporary files..."
 rm -r "$DOWNLOAD_DIR/dart-sass-${LATEST_VERSION}-linux-x64.tar.gz"
 rm -rf "$DOWNLOAD_DIR/dart-sass"
@@ -108,5 +99,4 @@ else
   log "Sass version: $(sass --version)"
 fi
 
-# End the logging process
 log "Script execution completed."

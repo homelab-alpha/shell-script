@@ -65,7 +65,7 @@ git branch -D main
 # Rename the current branch to "main"
 git branch -m main
 
-# Push the new "main" branch to the remote repository, forcing if necessary
+# Force-push the new "main", which replaces the history on the remote
 git push -f origin main
 
 exit 0

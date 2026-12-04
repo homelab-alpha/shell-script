@@ -24,9 +24,11 @@
 # $ ./gpg_keygen_script.sh -d /path/to/gpg_directory
 
 # Notes:
-# - Requires GPG to be installed. If not installed, the script will exit with an error message.
-# - Checks for existing GPG key pair and prevents generation if it already exists.
-# - Logs all actions and errors to a specified log file.
+# - Requires GPG. Without it, the script stops with an error message.
+# - The script stops when the GPG directory already has a keyring
+#   (pubring.kbx), so an existing key is never replaced.
+# - The actions and errors are logged to gpg_keygen_script.log in the GPG
+#   directory.
 
 # Functions:
 
@@ -90,7 +92,7 @@ generate_key_pair() {
   gpg --full-generate-key
 }
 
-# Function for checking the existence of the key file
+# Function to stop when the GPG directory already has a keyring
 check_key_file_existence() {
   if [ -f "$gpg_dir/pubring.kbx" ]; then
     log_message "The GPG key pair already exists."
@@ -130,7 +132,7 @@ gpg_dir="$HOME/.gnupg"
 log_file="$gpg_dir/gpg_keygen_script.log"
 
 # Start logging
-echo "" >>"$log_file" # Add an empty line after the marker for separation
+echo "" >>"$log_file" # An empty line between runs in the log
 log_message "=== beginning of the log ==="
 log_message "Script execution started"
 

@@ -9,12 +9,16 @@
 # the GitHub Super Linter tool. It wraps the Super Linter Docker container,
 # providing options for linting either a local Git repository or a specific folder.
 
-# Usage: ./super_linter.sh
+# Usage: ./super_linter.sh [-d|--debug]
+#
+# Run it from the folder to lint. Option 1 lints the Git repository in that
+# folder. Option 2 lints the files in that folder without Git, for a folder
+# that is not a repository.
 
-# Default debug mode
+# -d or --debug sets the Super Linter log level to DEBUG
 DEBUG=false
 
-# Function to run Docker with the standard options
+# Function to lint the Git repository in the current folder
 run_docker_super_linter() {
   docker run \
     --env DEFAULT_BRANCH=main \
@@ -27,7 +31,8 @@ run_docker_super_linter() {
     ghcr.io/super-linter/super-linter:latest
 }
 
-# Function to run Docker with the extra option USE_FIND_ALGORITHM=true
+# Function to lint the files in the current folder without Git
+# (USE_FIND_ALGORITHM=true)
 run_docker_super_linter_file() {
   docker run \
     --env DEFAULT_BRANCH=main \

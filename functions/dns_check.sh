@@ -5,18 +5,22 @@
 # Date: 2024-05-26T11:59:51+02:00
 # Version: 1.0
 
-# Description: This script checks network connectivity and DNS server
-# availability. It does not perform any specific task but can be used to
+# Description: This script provides the function dns-checker, which checks
+# the availability of your DNS servers and the internet connection, to help
 # diagnose network issues.
 
-# Usage example: $ ./dns_check.sh
+# Usage: source this file, then run: dns-checker
+#
+# Notes:
+# - Replace "Enter your own DNS server IP address here" with the IP addresses
+#   of your primary and secondary DNS server before you use the function.
 
 # Function to check network connectivity and DNS server availability
 function dns-checker() {
-  green="\e[32m"                          # ANSI color code for green
-  red="\e[31m"                            # ANSI color code for red
-  end="\e[0m"                             # ANSI color code to reset text formatting
-  stamp="$(date +'[%b %d, %Y - %H%M%S]')" # Timestamp for log messages
+  green="\e[32m"
+  red="\e[31m"
+  end="\e[0m"
+  stamp="$(date +'[%b %d, %Y - %H%M%S]')" # Timestamp for the log messages
 
   # Respect NO_COLOR (https://no-color.org)
   if [[ -n "${NO_COLOR:-}" ]]; then
@@ -41,7 +45,8 @@ function dns-checker() {
     fi
   }
 
-  # Log message indicating the start of DNS server checks
+  # Try the primary DNS server first, and the secondary one only when the
+  # primary does not answer.
   log_message "Checking primary DNS server (Enter your own DNS server IP address here)"
   if check_ping "Enter your own DNS server IP address here"; then
     log_message "Primary DNS server is ${green}UP${end} and running."
@@ -55,7 +60,8 @@ function dns-checker() {
     fi
   fi
 
-  # Check internet connectivity by pinging google.com
+  # Check the internet connection. When it fails, ping two public DNS servers
+  # (Quad9) to tell a DNS failure from a network failure.
   log_message "Checking internet connectivity (ping google.com)"
   if check_ping "google.com"; then
     log_message "Network is ${green}UP${end} and running."

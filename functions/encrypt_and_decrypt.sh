@@ -5,15 +5,13 @@
 # Date: 2024-05-26T11:59:48+02:00
 # Version: 1.0
 
-# Description: This script provides functions to encrypt and decrypt files or
-# directories using AES-256 encryption algorithm with OpenSSL.
-
-# Usage: file-encrypt <input_file_or_directory>
-#        <input_file_or_directory> - The file or directory to be encrypted.
+# Description: This script provides functions to encrypt and decrypt a file
+# with OpenSSL: AES-256 in CTR mode, with a key derived from a passphrase
+# (PBKDF2). A directory must be put in an archive first (see targzip).
 
 # Function: file-encrypt
-
-# Function to encrypt files or directories with AES-256 encryption algorithm using OpenSSL.
+# Encrypts a file to <file>.aes256. OpenSSL asks for the passphrase.
+# Usage: file-encrypt <input_file>
 function file-encrypt() {
     if [ -z "$1" ]; then
         echo "Usage: file-encrypt <input_file_or_directory>"
@@ -39,10 +37,8 @@ function file-encrypt() {
 }
 
 # Function: file-decrypt
-# Function to decrypt files or directories encrypted with AES-256 encryption algorithm using OpenSSL.
-# Description: Decrypts files or directories encrypted with AES-256 encryption algorithm using OpenSSL.
+# Decrypts a file that file-encrypt created, to the name without .aes256.
 # Usage: file-decrypt <input_file>
-#        <input_file> - The file to be decrypted.
 
 function file-decrypt() {
     if [ -z "$1" ]; then

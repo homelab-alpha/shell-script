@@ -38,7 +38,8 @@ if [[ ! "$container_name" =~ ^[a-zA-Z0-9_-]+$ ]]; then
   exit 1
 fi
 
-# Specify base directory for Docker containers (configurable)
+# Base directory for the Docker projects: /docker, or the folder in the
+# environment variable docker_base_dir
 base_dir="${docker_base_dir:-/docker}"
 dir_path="$base_dir/$container_name"
 
@@ -68,7 +69,7 @@ if ! touch "$dir_path/.dockerignore" "$dir_path/Dockerfile" "$dir_path/README.md
   exit 1
 fi
 
-# Add content to compose.yml
+# Add content to production/compose.yml
 cat <<EOL >"$dir_path/production/compose.yml"
 ---
 name: ${container_name}
@@ -318,7 +319,7 @@ volumes:
     external: true
 EOL
 
-# Add content to compose.yml
+# Add content to testing/compose.yml
 cat <<EOL >"$dir_path/testing/compose.yml"
 ---
 name: ${container_name}_testing

@@ -58,6 +58,7 @@ print_separator
 # System Info
 echo "System info:"
 echo ""
+# The board model, on a system with a device tree such as a Raspberry Pi
 if command_exists "cat"; then
     cat /proc/device-tree/model
 else
@@ -101,7 +102,7 @@ else
 fi
 print_separator
 
-# Disk usage
+# Disk usage of the ext4 file systems
 echo "Disk usage:"
 echo ""
 if command_exists "df"; then
@@ -121,7 +122,7 @@ else
 fi
 print_separator
 
-# Last reboot/shutdown
+# The last three shutdowns
 echo "Last reboot/shutdown:"
 echo ""
 if command_exists "last"; then

@@ -29,11 +29,9 @@ log_error() {
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
 }
 
-# Start logging the execution
 log "─────────────────────────────────────────────────"
 log "Script execution started."
 
-# Check if Protoc is already installed and log the current version
 log "Checking current installed version of Protoc (if available)..."
 if command -v protoc &>/dev/null; then
   log "Protoc version: $(protoc --version)"
@@ -41,7 +39,6 @@ else
   log "Protoc is not currently installed."
 fi
 
-# Fetch the latest release version of Protoc from the GitHub API
 log "Fetching the latest version of Protoc from the GitHub API..."
 LATEST_VERSION=$(curl -s https://api.github.com/repos/protocolbuffers/protobuf/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 
@@ -60,7 +57,6 @@ log "Constructed download URL: $DOWNLOAD_URL"
 DOWNLOAD_DIR="$HOME/Downloads"
 log "Download directory: $DOWNLOAD_DIR"
 
-# Download the Protoc zip to the specified directory
 log "Downloading Protoc version ${LATEST_VERSION}..."
 echo
 if ! wget "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/protoc-${LATEST_VERSION}-linux-x86_64.zip"; then
@@ -70,20 +66,16 @@ fi
 echo
 log "Successfully downloaded Protoc version ${LATEST_VERSION} to $DOWNLOAD_DIR."
 
-# Extract the downloaded zip
 log "Extracting Protoc files..."
 unzip -o "$DOWNLOAD_DIR/protoc-${LATEST_VERSION}-linux-x86_64.zip" -d "$DOWNLOAD_DIR/protoc"
 echo
 
-# Ensure that the target installation directory exists
 log "Ensuring target directory exists: /usr/local/protoc"
 sudo mkdir -p /usr/local/protoc
 
-# Remove any existing installation in the target directory to avoid conflicts
 log "Removing any existing Protoc installation in /usr/local/protoc..."
 sudo rm -rf /usr/local/protoc/*
 
-# Install Protoc by moving the extracted files to the target directory
 log "Installing Protoc to /usr/local/protoc..."
 if ! sudo mv "$DOWNLOAD_DIR/protoc"/* /usr/local/protoc/; then
   log_error "Failed to move Protoc files to /usr/local/protoc. Exiting."
@@ -91,7 +83,6 @@ if ! sudo mv "$DOWNLOAD_DIR/protoc"/* /usr/local/protoc/; then
 fi
 log "Protoc version ${LATEST_VERSION} installed successfully."
 
-# Clean up the temporary files after installation
 log "Cleaning up temporary files..."
 rm -r "$DOWNLOAD_DIR/protoc-${LATEST_VERSION}-linux-x86_64.zip"
 rm -rf "$DOWNLOAD_DIR/protoc"
@@ -108,5 +99,4 @@ else
   log "Protoc version: $(protoc --version)"
 fi
 
-# End the logging process
 log "Script execution completed."

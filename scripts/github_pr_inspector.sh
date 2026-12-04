@@ -26,10 +26,11 @@
 #    ./github_pr_inspector.sh
 
 # Aliases:
-# To create convenient aliases for this script, add the following lines
-# to your shell configuration file (e.g., .bashrc or .bash_aliases):
+# To create an alias for this script, add one of these lines, with the folder
+# that holds the script, to your shell configuration file (e.g., .bashrc or
+# .bash_aliases):
 # alias github-pr-inspector="$HOME/github_pr_inspector.sh"
-# alias github-pr-inspector="$HOME/.bash_aliases/github_pr_inspector.sh"
+# alias github-pr-inspector="$HOME/.bash-script/github_pr_inspector.sh"
 
 # Function to check if required commands are available
 check_requirements() {
@@ -177,7 +178,7 @@ main_menu() {
       fetch_file "$link" "$toggle"
       ;;
     2)
-      # Hardcoded values for GitHub username and repo
+      # Option 2 is always the repository louislam/uptime-kuma
       read -r -p "Enter the pull request number: " pr_number
       link="https://patch-diff.githubusercontent.com/raw/louislam/uptime-kuma/pull/$pr_number"
       link+="$toggle"

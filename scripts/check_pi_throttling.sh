@@ -10,7 +10,9 @@
 
 # Usage: ./check_pi_throttling.sh
 
-# Flag Bits
+# Bits of the value that "vcgencmd get_throttled" returns. Bits 0-3 show the
+# state now; bits 16-19 show whether the same state happened since the last
+# boot (printed as "Run").
 UNDERVOLTED=0x1
 CAPPED=0x2
 THROTTLED=0x4
@@ -34,7 +36,7 @@ fi
 GOOD="${GREEN}NO${NC}"
 BAD="${RED}YES${NC}"
 
-# Get Status, extract hex
+# The output is "throttled=0x...". Keep the hex value after the "=".
 STATUS=$(vcgencmd get_throttled)
 STATUS=${STATUS#*=}
 
