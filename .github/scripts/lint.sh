@@ -9,7 +9,7 @@
 #              Linter run on `main`: Prettier (JS, JSON, Markdown, YAML),
 #              textlint terminology (Markdown, text), and merge conflict
 #              markers. It does not replace Super Linter: actionlint,
-#              gitleaks, Checkov, and the other linters run only there.
+#              Gitleaks, Checkov, and the other linters run only there.
 #
 #              Every problem is printed with its file and line. In GitHub
 #              Actions each one also becomes an annotation on the pull request.
@@ -103,6 +103,7 @@ if [ "${#pretty[@]}" -gt 0 ]; then
   if [ -n "$listed" ]; then
     while IFS= read -r f; do
       [ -n "$f" ] || continue
+      # The first line number in the diff output is the first line Prettier would change.
       first=$(diff <(npx --no-install prettier "$f" 2>/dev/null) "$f" | grep -m1 -oE '^[0-9]+' || true)
       problem "$f" "${first:-1}" "Prettier" "The file is not formatted. Run 'npm run lint:fix'."
       echo "--- what Prettier would change in $f (first lines):"
@@ -142,6 +143,7 @@ if [ "${#prose[@]}" -gt 0 ]; then
   code=$?
   set -e
   if [ "$code" -ne 0 ]; then
+    # The unix format prints `<file>:<line>:<column>: <message> [Error/<rule>]`.
     while IFS= read -r line; do
       if [[ "$line" =~ ^(.+):([0-9]+):([0-9]+):\ (.*)\ \[(Error|Warning)/(.*)\]$ ]]; then
         problem "${BASH_REMATCH[1]#"$PWD/"}" "${BASH_REMATCH[2]}" "textlint" "${BASH_REMATCH[4]}"
@@ -149,6 +151,7 @@ if [ "${#prose[@]}" -gt 0 ]; then
         echo "$line"
       fi
     done <<<"$out"
+    # A non-zero exit that gave no problem line is a textlint error, such as a broken config.
     [ "$failed" -eq 1 ] || problem "${prose[0]}" 1 "textlint" "textlint failed. See the log for the error."
   else
     echo "No terminology problems."
@@ -161,6 +164,7 @@ endgroup
 group "Merge conflict markers"
 if [ "${#files[@]}" -gt 0 ]; then
   found=0
+  # Seven `<` or `>` at the start of a line. `=======` is left out: Markdown uses it as a heading underline.
   while IFS=: read -r f n _; do
     [ -n "$f" ] || continue
     found=1

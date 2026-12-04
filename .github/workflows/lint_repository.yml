@@ -37,8 +37,8 @@ jobs:
 
     permissions:
       contents: read
-      packages: read # Needed by Super-linter to read GitHub Packages.
-      statuses: write # Super-linter reports a status for each linter.
+      packages: read # Needed by Super Linter to read GitHub Packages.
+      statuses: write # Super Linter reports a status for each linter.
 
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

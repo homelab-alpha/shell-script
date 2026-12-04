@@ -8,16 +8,16 @@ name: 🚀 Release Manager
 # release that is tested first (release type alpha, beta, or rc). A breaking change (a "!" before
 # the colon of a title, or a "BREAKING CHANGE:" footer) is listed first in the notes, is announced
 # with a warning, and stops the run when the bump does not raise the major version (the minor
-# version before v1.0.0). Pull requests from a hotfix/ branch are listed under Hotfixes. It writes the release notes from the text under [Unreleased]
-# in CHANGELOG.md or, when that is empty, from the pull requests merged since the last tag. It
-# creates the GitHub release and posts an announcement to GitHub Discussions (category
-# "Announcements"). For release_type release it first makes a commit that updates CHANGELOG.md and
-# the version in package.json and package-lock.json, on the branch chore/changelog-<tag>, and tags
-# that commit, so the tag and the release have the new version everywhere. A pull request brings the
-# commit to main; merge it after the release. Start Update Changelog by hand first. It runs by hand
-# only, and has a dry run. A bare @name in the notes (from a pull request title or the [Unreleased]
-# text) is put in a code span, so GitHub mentions no one and lists no stranger as a contributor; the
-# "by [@login](...)" links still credit the authors.
+# version before v1.0.0). Pull requests from a hotfix/ branch are listed under Hotfixes. It writes
+# the release notes from the text under [Unreleased] in CHANGELOG.md or, when that is empty, from
+# the pull requests merged since the last tag. It creates the GitHub release and posts an
+# announcement to GitHub Discussions (category "Announcements"). For release_type release it first
+# makes a commit that updates CHANGELOG.md and the version in package.json and package-lock.json, on
+# the branch chore/changelog-<tag>, and tags that commit, so the tag and the release have the new
+# version everywhere. A pull request brings the commit to main; merge it after the release. Start
+# Update Changelog by hand first. It runs by hand only, and has a dry run. A bare @name in the notes
+# (from a pull request title or the [Unreleased] text) is put in a code span, so GitHub mentions no
+# one and lists no stranger as a contributor; the "by [@login](...)" links still credit the authors.
 
 on:
   workflow_dispatch:
@@ -265,18 +265,16 @@ jobs:
           old_tag = os.environ["OLD_TAG"]
           new_tag = os.environ["NEW_TAG"]
 
-          # An entry reads like an entry of CHANGELOG.md: the title of the pull request, the
-          # commit on main, and the author, each with a link. The notes follow Keep a Changelog,
-          # in the order of the style guide. feat is
-          # Added, fix is Fixed (Security for fix(security)), and refactor, perf, and
-          # revert are Changed. Every other type (docs, chore, ci, build, test, style,
-          # or one that is not in the list) and a title without a type are Changed too,
-          # but only when a person made the pull request: the pull requests of a bot
-          # (the release, the contributors list, dependency updates) are left out.
-          # A breaking change ("!" before the colon, or a "BREAKING CHANGE:" footer in
-          # the pull request or the commit) goes to Breaking Changes, with the text of
-          # the footer below it. Any other pull request from a hotfix/ branch goes to
-          # Hotfixes.
+          # An entry reads like an entry of CHANGELOG.md: the title of the pull request, the commit
+          # on main, and the author, each with a link. The notes follow Keep a Changelog, in the
+          # order of the style guide. feat is Added, fix is Fixed (Security for fix(security)), and
+          # refactor, perf, and revert are Changed. Every other type (docs, chore, ci, build, test,
+          # style, or one that is not in the list) and a title without a type are Changed too, but
+          # only when a person made the pull request: the pull requests of a bot (the release, the
+          # contributors list, dependency updates) are left out. A breaking change ("!" before the
+          # colon, or a "BREAKING CHANGE:" footer in the pull request or the commit) goes to
+          # Breaking Changes, with the text of the footer below it. Any other pull request from a
+          # hotfix/ branch goes to Hotfixes.
           CATEGORIES = (
               "Breaking Changes", "Added", "Changed", "Deprecated", "Removed", "Hotfixes", "Fixed", "Security"
           )

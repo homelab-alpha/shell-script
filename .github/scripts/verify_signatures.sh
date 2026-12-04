@@ -20,13 +20,13 @@
 #   # Verify a specific number of commits
 #   ./.github/scripts/verify_signatures.sh --commits 25
 #
-#   # Verify tags only
+#   # Verify tags only (the last 10, unless --tags sets another number)
 #   ./.github/scripts/verify_signatures.sh --tags-only
 #
 #   # Verify both commits and tags
 #   ./.github/scripts/verify_signatures.sh --commits 10 --tags 5
 #
-#   # Strict mode: exit 1 on first unverified object
+#   # Strict mode: check everything, then exit 1 if any object is unverified
 #   ./.github/scripts/verify_signatures.sh --strict
 #
 # Environment Variables:
@@ -173,14 +173,14 @@ if [[ "$CHECK_TAGS" == "true" ]]; then
 
       TAG_TOTAL_COUNT=$((TAG_TOTAL_COUNT + 1))
 
-      # Resolve the tag ref to determine type and SHA
+      # The ref points to a tag object (annotated tag) or straight to a commit
+      # (lightweight tag).
       REF_DATA=$(gh api "repos/$REPO/git/ref/tags/$tag_name" \
         --jq '[.object.type, .object.sha] | @tsv' 2>/dev/null || echo "unknown	unknown")
 
       OBJ_TYPE=$(echo "$REF_DATA" | cut -f1)
       OBJ_SHA=$(echo "$REF_DATA" | cut -f2)
 
-      # Resolve to the underlying commit SHA
       if [[ "$OBJ_TYPE" == "tag" ]]; then
         # Annotated tag — resolve the tag object to get the commit SHA
         COMMIT_SHA=$(gh api "repos/$REPO/git/tags/$OBJ_SHA" \

@@ -7,6 +7,8 @@ self-hosted-runner:
 paths:
   .github/workflows/**/*.{yml,yaml}:
     ignore:
-      # Ignore the specific error from shellcheck
+      # Two shellcheck findings in the run scripts of the workflows: SC2016 (single
+      # quotes keep $ literal, as intended for jq and gh --jq expressions) and SC2086
+      # (unquoted variables).
       - "shellcheck reported issue in this script: SC2016:.+"
       - "shellcheck reported issue in this script: SC2086:.+"

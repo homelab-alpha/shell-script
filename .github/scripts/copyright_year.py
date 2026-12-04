@@ -88,6 +88,7 @@ def update_text(text, holder, year):
 
 
 def tracked_files(root):
+    """Yield the paths that Git tracks, without the skipped files and directories."""
     result = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, text=True, check=False)
     if result.returncode != 0:
         logger.error("git ls-files failed: %s", result.stderr.strip())
@@ -118,11 +119,13 @@ def main():
         full = os.path.join(args.root, path)
         if not os.path.isfile(full) or os.path.islink(full) or os.path.getsize(full) > MAX_SIZE:
             continue
+        # newline="" keeps the line endings of the file as they are.
         try:
             with open(full, encoding="utf-8", newline="") as handle:
                 text = handle.read()
         except (UnicodeDecodeError, OSError):
             continue
+        # A NUL byte marks a binary file that happens to decode as UTF-8.
         if "\0" in text:
             continue
         new_text, count = update_text(text, args.holder, args.year)
