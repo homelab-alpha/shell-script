@@ -2,8 +2,8 @@
 
 # Filename: user_accounts_info.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-12-01T14:00:00+00:00
-# Version: 1.0.2
+# Date: 2026-12-04T08:41:06+01:00
+# Version: 1.0.3
 
 # Description: This script retrieves information about system user accounts and
 # organizes them into system and normal user categories.
@@ -17,8 +17,9 @@
 
 # Functions:
 
-# Function to print header
+# Function to print the title of a section and the column header
 print_header() {
+  echo "$1"
   echo "==========================================================================================================="
   printf "%-15s %-15s %-30s %-25s %-20s\n" "UID" "GID" "Shell" "Username" "Groups"
   echo "==========================================================================================================="
@@ -36,17 +37,17 @@ if [ ! -f "$login_defs" ] || [ ! -f "$passwd_file" ]; then
   exit 1
 fi
 
-# Get UID and GID limits
-min_uid=$(awk '/^UID_MIN/{print $2}' "$login_defs")
-max_uid=$(awk '/^UID_MAX/{print $2}' "$login_defs")
-min_gid=$(awk '/^GID_MIN/{print $2}' "$login_defs")
-max_gid=$(awk '/^GID_MAX/{print $2}' "$login_defs")
-
 # Check if awk is available
 if ! command -v awk &>/dev/null; then
   echo "ERROR: awk command not found."
   exit 1
 fi
+
+# Get UID and GID limits
+min_uid=$(awk '/^UID_MIN/{print $2}' "$login_defs")
+max_uid=$(awk '/^UID_MAX/{print $2}' "$login_defs")
+min_gid=$(awk '/^GID_MIN/{print $2}' "$login_defs")
+max_gid=$(awk '/^GID_MAX/{print $2}' "$login_defs")
 
 # System accounts: a UID or GID outside the UID_MIN to UID_MAX and GID_MIN to
 # GID_MAX ranges of login.defs

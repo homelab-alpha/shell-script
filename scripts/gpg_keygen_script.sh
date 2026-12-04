@@ -2,8 +2,8 @@
 
 # Filename: gpg_keygen_script.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-12-07T13:18:41+01:00
-# Version: 1.0.1
+# Date: 2026-12-04T08:41:06+01:00
+# Version: 1.0.2
 
 # Description: This script generates a GPG key pair for secure communication.
 # It checks for required software, generates the key pair, and logs the actions.
@@ -63,6 +63,14 @@ log_message() {
   local message="$1"
 
   echo "${timestamp} - ${message}" | tee -a "$log_file" >&2
+}
+
+# Function to log an interrupt (Ctrl+C) and stop the script
+trap_handler() {
+  echo ""
+  log_message "Script execution interrupted."
+  echo "=== end of the log ===" >>"$log_file"
+  exit 1
 }
 
 # Function for displaying usage instructions

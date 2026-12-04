@@ -2,8 +2,8 @@
 
 # Filename: gnome_keybindings_backup_restore.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-18T12:08:51+02:00
-# Version: 1.0
+# Date: 2026-12-04T08:41:06+01:00
+# Version: 1.0.1
 
 # Description: This script makes a backup of the GNOME keybindings, or restores
 # one. A backup is a folder in $HOME/Backup/Gnome/ named after the date and
@@ -61,9 +61,8 @@ check_create_backup_dir() {
 
 # Function to perform backup
 perform_backup() {
+  # check_create_backup_dir sets backup_dir; use that folder, not a new name.
   check_create_backup_dir
-
-  backup_dir="$HOME/Backup/Gnome/Keybindings $(date +'[%b %d, %Y %H:%M:%S]')"
 
   dconf dump / >"$backup_dir/dconf.conf"
   dconf dump /org/gnome/desktop/wm/keybindings/ >"$backup_dir/desktop_wm_keybindings"

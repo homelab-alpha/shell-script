@@ -2,8 +2,8 @@
 
 # Filename: cronjob_template.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-10-28T12:10:35+01:00
-# Version: 1.0.2
+# Date: 2026-12-04T08:41:06+01:00
+# Version: 1.0.3
 
 # Description: This script is a template for a cron job. It runs the work of
 # the job (add it where the script says so) and then sends a ping to an Uptime
@@ -131,6 +131,24 @@ cert_name="<insert_cert.crt>"
 # Path of that CA certificate, found below. Do not set it here.
 cert_file=""
 
+# Create the log directory and file first, so every message can be written
+if [ ! -d "$log_dir" ]; then
+  mkdir -p "$log_dir" || {
+    echo "ERROR: Unable to create log directory: $log_dir" >&2
+    exit 1
+  }
+  log_message "INFO: Log directory created: $log_dir"
+fi
+
+# Check if log file exists, if not, create it
+if [ ! -f "$log_file" ]; then
+  touch "$log_file" || {
+    echo "ERROR: Unable to create log file: $log_file" >&2
+    exit 1
+  }
+  log_message "INFO: Log file created: $log_file"
+fi
+
 # Start logging
 echo "" >>"$log_file"
 log_message "=== beginning of the log ==="
@@ -152,26 +170,6 @@ else
   log_message "ERROR: Certificate file not found for this operating system."
   log_message "=== end of the log ==="
   exit 1
-fi
-
-# Create log directory if it does not exist
-if [ ! -d "$log_dir" ]; then
-  mkdir -p "$log_dir" || {
-    log_message "ERROR: Unable to create log directory: $log_dir"
-    log_message "=== end of the log ==="
-    exit 1
-  }
-  log_message "INFO: Log directory created: $log_dir"
-fi
-
-# Check if log file exists, if not, create it
-if [ ! -f "$log_file" ]; then
-  touch "$log_file" || {
-    log_message "ERROR: Unable to create log file: $log_file"
-    log_message "=== end of the log ==="
-    exit 1
-  }
-  log_message "INFO: Log file created: $log_file"
 fi
 
 # ── Add the work of the cron job here ─────────────────────────────────────────

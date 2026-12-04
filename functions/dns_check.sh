@@ -2,8 +2,8 @@
 
 # Filename: dns_check.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-26T11:59:51+02:00
-# Version: 1.0
+# Date: 2026-12-04T08:41:06+01:00
+# Version: 1.0.1
 
 # Description: This script provides the function dns-checker, which checks
 # the availability of your DNS servers and the internet connection, to help
@@ -73,6 +73,8 @@ function dns-checker() {
     else
       log_message "Ping to 9.9.9.9 failed, now pinging 149.112.112.112"
       if check_ping "149.112.112.112"; then
+        log_message "Ping to 149.112.112.112 works, we have a DNS failure."
+      else
         log_message "Ping to 149.112.112.112 also failed, the network has an issue!"
         ifconfig >>"DNS_failure_interface_${stamp}.txt"
       fi
