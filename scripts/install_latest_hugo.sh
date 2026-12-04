@@ -29,11 +29,9 @@ log_error() {
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
 }
 
-# Start the script execution
 log "─────────────────────────────────────────────────"
 log "Script execution started."
 
-# Checking if Hugo is already installed, and log the current version if present
 log "Checking current installed version of Hugo (if available)..."
 if command -v hugo &>/dev/null; then
   log "Hugo version: $(hugo version)"
@@ -41,7 +39,6 @@ else
   log "Hugo is not currently installed."
 fi
 
-# Fetching the latest release version of Hugo from the GitHub API
 log "Fetching the latest version of Hugo from the GitHub API..."
 LATEST_VERSION=$(curl -s https://api.github.com/repos/gohugoio/hugo/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
 
@@ -60,7 +57,6 @@ log "Constructed download URL: $DOWNLOAD_URL"
 DOWNLOAD_DIR="$HOME/Downloads"
 log "Download directory: $DOWNLOAD_DIR"
 
-# Downloading the Hugo tarball from the GitHub release URL
 log "Downloading Hugo version ${LATEST_VERSION}..."
 echo
 if ! wget "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/hugo_extended_${LATEST_VERSION}_linux-amd64.tar.gz"; then
@@ -70,20 +66,16 @@ fi
 echo
 log "Successfully downloaded Hugo version ${LATEST_VERSION} to $DOWNLOAD_DIR."
 
-# Extracting the Hugo tarball into the download directory
 log "Extracting Hugo files..."
 tar -xzf "$DOWNLOAD_DIR/hugo_extended_${LATEST_VERSION}_linux-amd64.tar.gz" -C "$DOWNLOAD_DIR"
 echo
 
-# Ensuring the target directory /usr/local/hugo-extended exists
 log "Ensuring target directory exists: /usr/local/hugo-extended"
 sudo mkdir -p /usr/local/hugo-extended
 
-# Removing any existing Hugo installation in /usr/local/hugo-extended
 log "Removing any existing Hugo installation in /usr/local/hugo-extended..."
 sudo rm -rf /usr/local/hugo-extended/*
 
-# Moving the Hugo binary and related files to the target installation directory
 log "Installing Hugo to /usr/local/hugo-extended..."
 sudo mv "$DOWNLOAD_DIR/hugo" /usr/local/hugo-extended/
 sudo mv "$DOWNLOAD_DIR/LICENSE" /usr/local/hugo-extended/
@@ -96,7 +88,6 @@ if [ ! -f "/usr/local/hugo-extended/hugo" ]; then
 fi
 log "Hugo version ${LATEST_VERSION} installed successfully to /usr/local/hugo-extended."
 
-# Clean up the downloaded tarball
 log "Cleaning up temporary files..."
 rm "$DOWNLOAD_DIR/hugo_extended_${LATEST_VERSION}_linux-amd64.tar.gz"
 log "Cleanup complete."
@@ -112,5 +103,4 @@ else
   log "Hugo version: $(hugo version)"
 fi
 
-# End the logging process
 log "Script execution completed."

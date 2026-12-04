@@ -5,10 +5,10 @@
 # Date: 2024-05-18T12:08:51+02:00
 # Version: 1.0
 
-# Description: This script allows you to easily create backups of GNOME
-# keybindings and restore them when needed. It creates a backup directory in the
-# specified location and saves keybinding configurations for various GNOME components.
-# You can then choose to make a backup or restore keybindings based on your preference.
+# Description: This script makes a backup of the GNOME keybindings, or restores
+# one. A backup is a folder in $HOME/Backup/Gnome/ named after the date and
+# time. It holds a dump of all dconf settings and the keybindings of the GNOME
+# window manager, Mutter, the media keys, and GNOME Shell.
 
 # Requirements:
 # - This script requires the 'dconf' utility to be installed on your system.
@@ -27,26 +27,30 @@
 
 # Example 1: Create a backup of GNOME keybindings
 #   ./gnome_keybindings_backup_restore.sh
-#   What do you want to do?
-#   1. Make a backup of GNOME keybindings
-#   2. Restore the backup of GNOME keybindings
-#   Choose 1 or 2: 1
-#   Backup of GNOME keybindings completed.
+#   Please choose an option:
+#   1. Perform Backup
+#   2. Perform Restore
+#   Enter your choice (1 or 2): 1
+#   Backup completed successfully. Backup directory: ...
 
 # Example 2: Restore GNOME keybindings from a backup
 #   ./gnome_keybindings_backup_restore.sh
-#   What do you want to do?
-#   1. Make a backup of GNOME keybindings
-#   2. Restore the backup of GNOME keybindings
-#   Choose 1 or 2: 2
-#   Restoration of GNOME keybindings completed.
+#   Please choose an option:
+#   1. Perform Backup
+#   2. Perform Restore
+#   Enter your choice (1 or 2): 2
+#   Available backups:
+#   1. Keybindings [...]
+#   Enter the number of the backup you want to restore: 1
+#   Backup restored successfully from: ...
 
 # Notes:
-# - Ensure you have appropriate permissions to access and modify GNOME
-#   keybinding configurations.
-# - It's recommended to run this script with administrative privileges
-#   (e.g., using sudo) to avoid permission issues.
+# - Run the script as the user whose keybindings you want to save or restore,
+#   without sudo: dconf works on the settings of the user that runs it.
+# - A restore first resets the keybindings to their defaults, then loads the
+#   backup. The full dconf dump (dconf.conf) is not restored.
 
+# Function to create the folder of a new backup
 check_create_backup_dir() {
   backup_dir="$HOME/Backup/Gnome/Keybindings $(date +'[%b %d, %Y %H:%M:%S]')"
   if [ ! -d "$backup_dir" ]; then
@@ -71,6 +75,7 @@ perform_backup() {
   echo "Backup completed successfully. Backup directory: $backup_dir"
 }
 
+# Function to restore the keybindings from a backup that the user selects
 perform_restore() {
   backup_recovery_dir="$HOME/Backup/Gnome"
 
@@ -110,7 +115,7 @@ perform_restore() {
   dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/
   dconf reset -f /org/gnome/shell/keybindings/
 
-  # Insert a delay of 0.5 seconds
+  # Give dconf a moment to apply the reset before the backup is loaded
   sleep 0.5
 
   # Restore from selected backup
@@ -136,4 +141,3 @@ case $choice in
 *) echo "Invalid choice. Please enter either 1 or 2." ;;
 esac
 
-# End of script

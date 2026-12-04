@@ -29,7 +29,6 @@ log_error() {
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
 }
 
-# Start the script execution
 log "─────────────────────────────────────────────────"
 log "Script execution started."
 
@@ -50,7 +49,6 @@ for cmd in "${commands[@]}"; do
   check_command "$cmd"
 done
 
-# Fetch the latest release version of JetBrains Mono from GitHub API.
 log "Fetching the latest version of JetBrains Mono from GitHub..."
 LATEST_VERSION=$(curl -s https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
 
@@ -66,11 +64,9 @@ DOWNLOAD_URL="https://github.com/JetBrains/JetBrainsMono/releases/download/v${LA
 DOWNLOAD_DIR="$HOME/Downloads"
 JETBRAINS_MONO_DIR="/usr/share/fonts/jetbrains-mono"
 
-# Ensure that the download directory exists before starting the download.
 log "Ensuring download directory exists: $DOWNLOAD_DIR"
 mkdir -p "$DOWNLOAD_DIR"
 
-# Download the latest version of JetBrains Mono font from GitHub.
 log "Downloading JetBrains Mono version ${LATEST_VERSION}..."
 echo
 if ! wget -v "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}.zip"; then
@@ -80,20 +76,16 @@ fi
 echo
 log "Successfully downloaded JetBrains Mono to $DOWNLOAD_DIR."
 
-# Extract the downloaded zip file to the appropriate directory.
 log "Extracting JetBrains Mono zip file..."
 unzip "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}.zip" -d "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}"
 echo
 
-# Ensure that the target font directory exists before installation.
 log "Ensuring target font directory exists: $JETBRAINS_MONO_DIR"
 sudo mkdir -p "$JETBRAINS_MONO_DIR"
 
-# Remove any previous installations of JetBrains Mono from the target font directory.
 log "Removing any previous JetBrains Mono installation..."
 sudo rm -rf "$JETBRAINS_MONO_DIR"/*
 
-# Move the newly downloaded fonts to the target font directory.
 log "Installing fonts to $JETBRAINS_MONO_DIR..."
 sudo mv "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}/fonts/"* "$JETBRAINS_MONO_DIR"
 
@@ -104,16 +96,13 @@ if [ ! -f "$JETBRAINS_MONO_DIR/ttf/JetBrainsMono-Regular.ttf" ]; then
 fi
 log "Fonts installed successfully."
 
-# Update the font cache to make the newly installed fonts available system-wide.
 log "Updating font cache..."
 sudo fc-cache -f -v
 
-# Clean up temporary files (downloaded zip and extracted folder).
 log "Cleaning up temporary files..."
 rm "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}.zip"
 rm -r "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}"
 
-# Verify if the font was successfully installed by checking if it is listed in the system's font cache.
 log "Verifying installation..."
 if ! fc-list | grep -q "JetBrains Mono"; then
   log_error "JetBrains Mono font not found. Installation may have failed."
@@ -121,5 +110,4 @@ if ! fc-list | grep -q "JetBrains Mono"; then
 fi
 log "JetBrains Mono font installed successfully."
 
-# End the logging process
 log "Script execution completed."

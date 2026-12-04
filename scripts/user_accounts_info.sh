@@ -13,7 +13,7 @@
 # Notes:
 # - This script requires read access to /etc/login.defs and /etc/passwd.
 # - It uses awk for data processing.
-# - Output is sorted based on UID and GID.
+# - The output of each section is sorted by UID.
 
 # Functions:
 
@@ -48,7 +48,8 @@ if ! command -v awk &>/dev/null; then
   exit 1
 fi
 
-# Print system user accounts
+# System accounts: a UID or GID outside the UID_MIN to UID_MAX and GID_MIN to
+# GID_MAX ranges of login.defs
 print_header "System User Accounts"
 awk -F':' -v "min_uid=$min_uid" -v "max_uid=$max_uid" -v "min_gid=$min_gid" -v "max_gid=$max_gid" '
     function get_user_groups(username) {
@@ -61,9 +62,9 @@ awk -F':' -v "min_uid=$min_uid" -v "max_uid=$max_uid" -v "min_gid=$min_gid" -v "
         printf "%-15s %-15s %-30s %-25s %-20s\n", "UID: "$3, "GID: "$4, "Shell: "$7, $1, get_user_groups($1)
     }' "$passwd_file" | sort -n -t ':' -k 2
 
-echo "" # Add a blank line between sections
+echo ""
 
-# Print normal user accounts
+# Normal accounts: a UID and GID inside those ranges
 print_header "Normal User Accounts"
 awk -F':' -v "min_uid=$min_uid" -v "max_uid=$max_uid" -v "min_gid=$min_gid" -v "max_gid=$max_gid" '
     function get_user_groups(username) {

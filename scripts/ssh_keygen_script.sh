@@ -5,11 +5,11 @@
 # Date: 2026-12-01T14:00:00+00:00
 # Version: 1.0.2
 
-# Description: This script automates the generation and conversion of SSH key
-# pairs for secure communication. It supports both ed25519 and RSA key types,
-# allowing users to specify the desired key type, filename for the key pair, and
-# SSH directory. The script logs all actions and errors to a designated log file
-# for traceability.
+# Description: This script generates an SSH key pair (ed25519 or RSA) for a
+# server and converts the private key to the PuTTY format (.ppk) with puttygen.
+# It asks for the server name, the file name, and the key type. The keys are
+# named id_<type>_<file name> in the SSH directory, and the actions and errors
+# are logged to ssh_keygen_script.log in that directory.
 
 # Usage: ./ssh_keygen_script.sh [-v] [-d /path/to/ssh_directory]
 # Options:
@@ -29,8 +29,8 @@
 # Notes:
 # - If the script encounters any errors during key generation or conversion,
 #   it will exit with a non-zero status.
-# - The script ensures that duplicate key filenames are not overwritten to
-#   prevent accidental data loss.
+# - The script stops when a key with the same file name exists, so a key is
+#   never overwritten.
 # - Verbose mode provides additional information about the key pair generation
 #   and conversion process, including the contents of the generated and
 #   converted public keys.
@@ -51,9 +51,9 @@ print_cyan() {
 
 # Function to print section headers
 print_section_header() {
-  echo ""                              # Add a newline for separation
-  echo ""                              # Add another newline for better readability
-  echo -e "$(print_cyan "=== $1 ===")" # Print section header in cyan color
+  echo ""
+  echo ""
+  echo -e "$(print_cyan "=== $1 ===")"
 }
 
 # Function for displaying verbose information
@@ -62,141 +62,141 @@ display_verbose_info() {
   local key_file="$2"
   local extension="$3"
 
-  if [ "$verbose" == "true" ]; then # Check if verbose mode is enabled
+  if [ "$verbose" == "true" ]; then
     print_cyan "${key_type} public key:"
-    cat "${key_file}.pub" # Print public key
+    cat "${key_file}.pub"
     print_cyan "Converted ${key_type} public key:"
-    cat "${key_file}.${extension}" # Print converted public key
+    cat "${key_file}.${extension}"
   fi
 }
 
 # Function for logging actions and errors to a single log file
 log_message() {
   local timestamp
-  timestamp=$(date +"%Y-%m-%d %H:%M:%S") # Get current timestamp
+  timestamp=$(date +"%Y-%m-%d %H:%M:%S")
 
-  echo "${timestamp} - ${1}" >>"$log_file" 2>&1 # Append message to log file
+  echo "${timestamp} - ${1}" >>"$log_file" 2>&1
 }
 
 # Start logging
-echo "" >>"$log_file"                      # Add an empty line after the marker for separation
-log_message "=== beginning of the log ===" # Log script execution start
-log_message "Script execution started"     # Log script execution start
+echo "" >>"$log_file"
+log_message "=== beginning of the log ==="
+log_message "Script execution started"
 
 # Function for displaying usage instructions
 display_usage() {
-  echo "Usage: $0 [-v] [-d /path/to/ssh_directory]" # Print usage instructions
+  echo "Usage: $0 [-v] [-d /path/to/ssh_directory]"
   echo "Options:"
-  echo "  -v, --verbose    Enable verbose mode"                                            # Enable verbose mode option
-  echo "  -d, --directory  Specify the path to the SSH directory (default is \$HOME/.ssh)" # Specify SSH directory option
-  exit 1                                                                                   # Exit script with error status
+  echo "  -v, --verbose    Enable verbose mode"
+  echo "  -d, --directory  Specify the path to the SSH directory (default is \$HOME/.ssh)"
+  exit 1
 }
 
 # Function for checking required software and informing the user if not present
 check_required_software() {
-  local software_list=("ssh-keygen" "puttygen") # List of required software
-  local missing_software=()                  # Initialize list for missing software
+  local software_list=("ssh-keygen" "puttygen")
+  local missing_software=()
 
   for software in "${software_list[@]}"; do
-    if ! command -v "$software" >/dev/null 2>&1; then # Check if software is installed
-      missing_software+=("$software")                 # Add missing software to list
+    if ! command -v "$software" >/dev/null 2>&1; then
+      missing_software+=("$software")
     fi
   done
 
-  if [ ${#missing_software[@]} -eq 0 ]; then          # Check if all required software is installed
-    log_message "All required software is installed." # Log message
+  if [ ${#missing_software[@]} -eq 0 ]; then
+    log_message "All required software is installed."
   else
-    log_message "Error: The following required software is not installed: ${missing_software[*]}" # Log missing software
-    log_message "Please install the missing software manually."                                   # Log instruction to install missing software
-    exit 1                                                                                        # Exit script with error status
+    log_message "Error: The following required software is not installed: ${missing_software[*]}"
+    log_message "Please install the missing software manually."
+    exit 1
   fi
 }
 
 # Function for trapping signals (interrupts)
 trap_handler() {
-  echo ""                                                    # Print an empty line for better formatting
-  log_message "Script execution interrupted. Cleaning up..." # Log message
-  echo "=== end of the log ===" >>"$log_file"                # Add marker for the end of the log
-  exit 1                                                     # Exit script with error status
+  echo ""
+  log_message "Script execution interrupted. Cleaning up..."
+  echo "=== end of the log ===" >>"$log_file"
+  exit 1
 }
 
 # Function for generating key pair
 generate_key_pair() {
   local key_type="$1"  # Key type (e.g., "ed25519" or "rsa")
-  local file_name="$2" # Filename for the key pair
+  local file_name="$2"
 
-  log_message "Generating new ${key_type} SSH key pair for server: ${server}, filename: ${file_name}"                       # Log message
-  print_section_header "Generating new ${key_type} SSH key pair"                                                            # Print section header
-  if ssh-keygen -a 100 -C "${server}" -f "${ssh_dir}/id_${key_type}_${file_name}" -t "${key_type}" >>"$log_file" 2>&1; then # Generate key pair
-    log_message "Successfully generated ${key_type} SSH key pair for filename: ${file_name}"                                # Log message
+  log_message "Generating new ${key_type} SSH key pair for server: ${server}, filename: ${file_name}"
+  print_section_header "Generating new ${key_type} SSH key pair"
+  if ssh-keygen -a 100 -C "${server}" -f "${ssh_dir}/id_${key_type}_${file_name}" -t "${key_type}" >>"$log_file" 2>&1; then
+    log_message "Successfully generated ${key_type} SSH key pair for filename: ${file_name}"
   else
-    log_message "Failed to generate ${key_type} SSH key pair for filename: ${file_name}" # Log message
-    log_message "=== end of the log ==="                                                 # Add marker for the end of the log
-    exit 1                                                                               # Exit script with error status
+    log_message "Failed to generate ${key_type} SSH key pair for filename: ${file_name}"
+    log_message "=== end of the log ==="
+    exit 1
   fi
 }
 
 # Function for converting key pair
 convert_key_pair() {
   local key_type="$1"  # Key type (e.g., "ed25519" or "rsa")
-  local file_name="$2" # Filename for the key pair
+  local file_name="$2"
 
-  log_message "Convert ${key_type} SSH key pair to ${file_name}.${file_extension}"                                                            # Log message
-  print_section_header "Convert ${key_type} SSH key pair to ${file_name}.${file_extension}"                                                   # Print section header
-  if puttygen "${ssh_dir}/id_${key_type}_${file_name}" -o "${ssh_dir}/id_${key_type}_${file_name}.${file_extension}" >>"$log_file" 2>&1; then # Convert key pair
-    log_message "Successfully converted ${key_type} SSH key pair for filename: ${file_name}"                                                  # Log message
+  log_message "Convert ${key_type} SSH key pair to ${file_name}.${file_extension}"
+  print_section_header "Convert ${key_type} SSH key pair to ${file_name}.${file_extension}"
+  if puttygen "${ssh_dir}/id_${key_type}_${file_name}" -o "${ssh_dir}/id_${key_type}_${file_name}.${file_extension}" >>"$log_file" 2>&1; then
+    log_message "Successfully converted ${key_type} SSH key pair for filename: ${file_name}"
   else
-    log_message "Failed to convert ${key_type} SSH key pair for filename: ${file_name}" # Log message
-    log_message "=== end of the log ==="                                                # Add marker for the end of the log
-    exit 1                                                                              # Exit script with error status
+    log_message "Failed to convert ${key_type} SSH key pair for filename: ${file_name}"
+    log_message "=== end of the log ==="
+    exit 1
   fi
 }
 
 # Function for checking key file existence
 check_key_file_existence() {
   local key_type="$1"  # Key type (e.g., "ed25519" or "rsa")
-  local file_name="$2" # Filename for the key pair
+  local file_name="$2"
 
-  if [ -f "${ssh_dir}/id_${key_type}_${file_name}" ]; then                                               # Check if key file exists
-    log_message "The ${key_type} SSH key pair already exists for filename: ${file_name}"                 # Log message
-    log_message "=== end of the log ==="                                                                 # Add marker for the end of the log
-    echo "$(print_cyan "Error:") The ${key_type} SSH key pair already exists for filename: ${file_name}" # Print error message
-    exit 1                                                                                               # Exit script with error status
+  if [ -f "${ssh_dir}/id_${key_type}_${file_name}" ]; then
+    log_message "The ${key_type} SSH key pair already exists for filename: ${file_name}"
+    log_message "=== end of the log ==="
+    echo "$(print_cyan "Error:") The ${key_type} SSH key pair already exists for filename: ${file_name}"
+    exit 1
   fi
 }
 
 # Function for choosing key type
 choose_key_type() {
-  echo ""                                              # Print an empty line for better formatting
-  print_cyan "Choose the SSH key type:"                # Print prompt in cyan color
-  PS3="Enter your choice (1 for ed25519, 2 for RSA): " # Set prompt for select menu
-  options=("ed25519" "RSA")                            # Options for key type selection
-  select KEY_TYPE in "${options[@]}"; do               # Display select menu
+  echo ""
+  print_cyan "Choose the SSH key type:"
+  PS3="Enter your choice (1 for ed25519, 2 for RSA): "
+  options=("ed25519" "RSA")
+  select KEY_TYPE in "${options[@]}"; do
     case $KEY_TYPE in
     "ed25519")
-      check_key_file_existence "ed25519" "${file_name}"                                       # Check if key file already exists
-      generate_key_pair "ed25519" "${file_name}"                                              # Generate key pair
-      convert_key_pair "ed25519" "${file_name}"                                               # Convert key pair
-      display_verbose_info "ed25519" "${ssh_dir}/id_ed25519_${file_name}" "${file_extension}" # Display verbose info
-      log_message "Ed25519 SSH key pair generated and converted for filename: ${file_name}"   # Log message
-      break                                                                                   # Exit loop
+      check_key_file_existence "ed25519" "${file_name}"
+      generate_key_pair "ed25519" "${file_name}"
+      convert_key_pair "ed25519" "${file_name}"
+      display_verbose_info "ed25519" "${ssh_dir}/id_ed25519_${file_name}" "${file_extension}"
+      log_message "Ed25519 SSH key pair generated and converted for filename: ${file_name}"
+      break
       ;;
     "RSA")
-      check_key_file_existence "rsa" "${file_name}"                                     # Check if key file already exists
-      generate_key_pair "rsa" "${file_name}"                                            # Generate key pair
-      convert_key_pair "rsa" "${file_name}"                                             # Convert key pair
-      display_verbose_info "RSA" "${ssh_dir}/id_rsa_${file_name}" "${file_extension}"   # Display verbose info
-      log_message "RSA SSH key pair generated and converted for filename: ${file_name}" # Log message
-      break                                                                             # Exit loop
+      check_key_file_existence "rsa" "${file_name}"
+      generate_key_pair "rsa" "${file_name}"
+      convert_key_pair "rsa" "${file_name}"
+      display_verbose_info "RSA" "${ssh_dir}/id_rsa_${file_name}" "${file_extension}"
+      log_message "RSA SSH key pair generated and converted for filename: ${file_name}"
+      break
       ;;
     *)
-      echo "Invalid option. Choose 1 for ed25519 or 2 for RSA." # Print error message
+      echo "Invalid option. Choose 1 for ed25519 or 2 for RSA."
       ;;
     esac
   done
 }
 
-# Check installed software and install if necessary
+# Stop when ssh-keygen or puttygen is missing
 check_required_software
 
 # Initialize options
@@ -220,7 +220,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Trap interrupts and clean up
+# Log an interrupt (Ctrl+C) before the script stops
 trap trap_handler SIGINT SIGTERM
 
 # Prompt for SSH key pair information

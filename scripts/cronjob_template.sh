@@ -5,32 +5,34 @@
 # Date: 2026-10-28T12:10:35+01:00
 # Version: 1.0.2
 
-# Description: This script is a cronjob template and sends a ping to a
-# monitoring server for system health check.
+# Description: This script is a template for a cron job. It runs the work of
+# the job (add it where the script says so) and then sends a ping to an Uptime
+# Kuma push monitor, so the monitor shows that the job ran.
 
-# Usage: sudo ./cronjob_template.sh
+# Usage: sudo ./cronjob_template.sh [-v|--verbose] [-d|--debug]
+#
+# Options:
+#  -v, --verbose  Write the steps of the ping to the log.
+#  -d, --debug    Also write the responses of the server to the log.
 
-# - Ensure that 'curl' is installed to send a ping to the monitoring server.
-# - Execute the script with root privileges using 'sudo'.
+# Notes:
+# - Fill in monitoring_server_url (the push URL of the monitor) and cert_name
+#   (the file name of your CA certificate) below.
+# - The script needs curl and root privileges (sudo).
+# - The log is $HOME/.bash-script/cronjob_template_cron.log.
 
 # Example:
-# sudo crontab -e
-# Example of a cronjob definition:
-# ┌─────────────── minute (0 - 59)
-# │ ┌───────────── hour (0 - 23)
-# │ │ ┌─────────── day of the month (1 - 31)
-# │ │ │ ┌───────── month (1 - 12) OR jan,feb,mar,apr ...
-# │ │ │ │ ┌─────── day of the week (0 - 6) (Sunday=0 or 7) OR sun,mon,tue,wed,thu,fri,sat
-# │ │ │ │ │ ┌───── username that runs the command
-# │ │ │ │ │ │ ┌─── command to execute (e.g., '/bin/command')
-# │ │ │ │ │ │ │ ┌─ full path to your script or executable
-# │ │ │ │ │ │ │ │
-# * * * * *   / /   Placeholder for cronjob configuration
+# Open the crontab of root with "sudo crontab -e" and add a line such as:
 #
-# Example with specified range and interval:
-# This cron job will run every 3 hours from 07:00 to 23:00
+#   10 7-23/3 * * * /bin/bash /path/to/cronjob_template.sh
 #
-# 10 07-23/3 * * * /bin/bash /pad/to/.bash-script/cronjob_template.sh
+# This runs the script at minute 10 of every third hour from 07:00 to 23:00
+# (07:10, 10:10, 13:10, 16:10, 19:10, and 22:10).
+#
+# The five time fields are: minute (0-59), hour (0-23), day of the month
+# (1-31), month (1-12 or jan-dec), and day of the week (0-7, where 0 and 7 are
+# Sunday, or sun-sat). The system crontab /etc/crontab has a user name field
+# after the time fields; a crontab made with "crontab -e" does not.
 
 # Function to log messages to a file
 log_message() {
@@ -58,7 +60,9 @@ log_warning() {
   log_message "WARNING: $1"
 }
 
-# Function to send ping to Uptime Kuma monitoring server
+# Function to send the ping to the Uptime Kuma push monitor. The first try uses
+# the system CA store; when that fails, the script tries again with your own CA
+# certificate. Uptime Kuma answers {"ok":true} on success.
 send_ping_to_monitor_server() {
   log_verbose "Sending ping to monitoring server..."
   local url_with_params="$monitoring_server_url"
@@ -118,13 +122,13 @@ done
 log_dir="$HOME/.bash-script"
 log_file="$log_dir/cronjob_template_cron.log"
 
-# Uptime Kuma Monitoring server URL and parameters
+# Push URL of the Uptime Kuma monitor, with its parameters
 monitoring_server_url="<insert_url>"
 
-# Name of the Certificate Authority you want to use for this script
+# File name of the CA certificate that signed the certificate of the server
 cert_name="<insert_cert.crt>"
 
-# DO NOT EDIT: Certificate Authority Path for curl, this will break the script
+# Path of that CA certificate, found below. Do not set it here.
 cert_file=""
 
 # Start logging
@@ -139,7 +143,7 @@ if [ "$EUID" -ne 0 ]; then
   exit 1
 fi
 
-# Determine Certificate Authority file path based on the operating system
+# The CA certificate is in the store of Debian and Ubuntu, or of Fedora and RHEL
 if [ -f /usr/local/share/ca-certificates/$cert_name ]; then
   cert_file="/usr/local/share/ca-certificates/$cert_name"
 elif [ -f /etc/pki/ca-trust/source/anchors/$cert_name ]; then
@@ -170,9 +174,7 @@ if [ ! -f "$log_file" ]; then
   log_message "INFO: Log file created: $log_file"
 fi
 
-####
-#### insert code
-####
+# ── Add the work of the cron job here ─────────────────────────────────────────
 
 # Send ping to monitoring server
 send_ping_to_monitor_server

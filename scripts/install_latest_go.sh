@@ -29,11 +29,9 @@ log_error() {
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
 }
 
-# Start the script execution
 log "─────────────────────────────────────────────────"
 log "Script execution started."
 
-# Check if Go is already installed and display the version if found
 log "Checking current installed version of Go (if available)..."
 if command -v go &>/dev/null; then
   log "Go version: $(go version)"
@@ -41,7 +39,6 @@ else
   log "Go is not currently installed."
 fi
 
-# Fetch the latest stable version of Go from the official website
 log "Fetching the latest version of Go from the official download page..."
 LATEST_VERSION=$(curl -s https://go.dev/VERSION?m=text | head -n 1 | sed 's/^go//')
 
@@ -60,7 +57,6 @@ log "Constructed download URL: $DOWNLOAD_URL"
 DOWNLOAD_DIR="$HOME/Downloads"
 log "Download directory: $DOWNLOAD_DIR"
 
-# Download the Go tarball for the latest version
 log "Downloading Go version ${LATEST_VERSION}..."
 echo
 if ! wget "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/go${LATEST_VERSION}.linux-amd64.tar.gz"; then
@@ -70,7 +66,6 @@ fi
 echo
 log "Successfully downloaded Go version ${LATEST_VERSION} to $DOWNLOAD_DIR."
 
-# Extract the tarball to the download directory
 log "Extracting Go files..."
 
 # Decompress the tarball (will create a .tar file)
@@ -89,15 +84,12 @@ else
   exit 1
 fi
 
-# Ensure the target directory for installation exists
 log "Ensuring target directory exists: /usr/local/go"
 sudo mkdir -p /usr/local/go
 
-# Remove any existing Go installation in the target directory
 log "Removing any existing Go installation in /usr/local/go..."
 sudo rm -rf /usr/local/go
 
-# Move the extracted Go directory to the installation path
 log "Installing Go to /usr/local/go..."
 if ! sudo mv "$DOWNLOAD_DIR/go" /usr/local/; then
   log_error "Failed to move Go files to /usr/local/go. Exiting."
@@ -105,7 +97,6 @@ if ! sudo mv "$DOWNLOAD_DIR/go" /usr/local/; then
 fi
 log "Go version ${LATEST_VERSION} installed successfully to /usr/local/go."
 
-# Clean up the downloaded tarball after installation
 log "Cleaning up temporary files..."
 rm "$DOWNLOAD_DIR/go${LATEST_VERSION}.linux-amd64.tar"
 log "Cleanup complete."
@@ -121,5 +112,4 @@ else
   log "Go version: $(go version)"
 fi
 
-# End the logging process
 log "Script execution completed."

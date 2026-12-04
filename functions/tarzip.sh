@@ -5,22 +5,19 @@
 # Date: 2024-05-26T11:59:24+02:00
 # Version: 1.0
 
-# Description: This script creates a compressed archive (.zip) of a specified
-# folder using tar and zip commands.
+# Description: This script creates an encrypted .zip archive of a directory,
+# using tar and zip.
 
-# Usage: tarzip <directory or file>
+# Usage: tarzip <directory>
 
 # Function: tarzip
-# This function takes a directory or file as input and creates a tar archive of
-# it. Then, it compresses the tar archive using gzip. The resulting compressed
-# file is named with a timestamp. If successful, it outputs a message indicating
-# the successful creation and verification of the compressed file.
+# Creates "<name> [<timestamp>].tar", puts it in an encrypted .tar.zip (zip asks
+# for a password), removes the .tar, and tests the .zip file.
 
 function tarzip() {
   local input_folder
   input_folder="$1"
 
-  # Input validation
   if [ $# -ne 1 ]; then
     echo "Usage: tarzip <folder>"
     return 1

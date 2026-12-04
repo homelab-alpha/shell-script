@@ -10,13 +10,13 @@
 # It performs several checks including system disk space validation, verifies the format
 # of Docker container labels, and logs all actions and errors to a log file.
 
-# Usage:
-# Execute the script by running: ./sync_containers.sh [options]
-# Available options:
-#   --update   : Synchronize Docker containers
-#   --info     : Display current system and Docker information
-#   h, --help  : Show this help message
-#   q, --quit  : Exit the script
+# Usage: ./sync_containers.sh
+#
+# The script shows a menu. Answers at the prompt:
+#   1 or --update : Pull the latest version of every image in CONTAINERS
+#   2 or --info   : Display the system and Docker information
+#   h or --help   : Show the help message
+#   q or --quit   : Exit the script
 
 # Path to log directory and file
 log_dir="$HOME/.bash-script"
@@ -119,7 +119,8 @@ sync_containers() {
 
   # Iterate over the CONTAINERS array
   for container in "${CONTAINERS[@]}"; do
-    # Validate container format using updated regex
+    # Accept only image references such as name, owner/name, or
+    # registry/owner/name, with an optional :tag
     if [[ "$container" =~ ^[a-zA-Z0-9_.-]+(/?[a-zA-Z0-9_.-]+)+(:[a-zA-Z0-9_.-]+)?$ ]]; then
       echo "Pulling $container..."
       # Pull the container and log the result
@@ -173,18 +174,14 @@ while true; do
     break
     ;;
   2 | --info)
-    # Show system info
     display_info
     echo
-    # Wait for user input
     read -n 1 -s -r -p "Press any key to continue..."
     continue
     ;;
   h | --help)
-    # Show help message
     display_help
     echo
-    # Wait for user input
     read -n 1 -s -r -p "Press any key to continue..."
     continue
     ;;
@@ -193,7 +190,6 @@ while true; do
     echo "Exiting the script. Goodbye!"
     echo
     echo "Thank you for using the Docker Container Sync Tool."
-    # Exiting the script
     exit 0
     ;;
   *)

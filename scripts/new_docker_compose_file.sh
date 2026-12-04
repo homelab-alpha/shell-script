@@ -47,7 +47,7 @@ if [[ ! "$container_name" =~ ^[a-zA-Z0-9_-]+$ ]]; then
   exit 1
 fi
 
-# Specify base directory for Docker containers (configurable)
+# Base directory for the Docker projects. Change it here to use another folder.
 base_dir="${HOME}/Docker"
 dir_path="$base_dir/$container_name"
 
@@ -57,7 +57,7 @@ if [ -d "$dir_path" ]; then
   exit 1
 fi
 
-# # Create the required directories
+# Create the required directories
 declare -a directories=(
   "notes"
 )
@@ -651,7 +651,7 @@ skip-symbolic-links
 # Performance Optimizations
 # ============================================
 
-# Enable native asynchronous I/O for improved performance in InnoDB.
+# Native asynchronous I/O for InnoDB. 0 turns it off.
 innodb-use-native-aio = 0
 
 # Set the size of the InnoDB buffer pool. This should be 70-80% of the available memory.
@@ -772,7 +772,7 @@ relay-log-purge = 1
 # Enable relay log recovery to ensure consistency during replication recovery.
 relay-log-recovery = 1
 
-# Configure whether replication slave connections are required before purging logs.
+# Number of connected replicas needed before binary logs can be purged (0: none).
 slave_connections_needed_for_purge = 0
 
 # ============================================
@@ -820,7 +820,7 @@ general-log = 0
 # SSL/TLS Security
 # ============================================
 
-# SSL/TLS-instellingen
+# SSL/TLS settings
 # ssl-ca = /etc/mysql/ssl/ca-cert.pem
 # ssl-cert = /etc/mysql/ssl/server-cert.pem
 # ssl-key = /etc/mysql/ssl/server-key.pem

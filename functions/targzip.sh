@@ -11,10 +11,8 @@
 # Usage: targzip <directory or file>
 
 # Function: targzip
-# This function takes a directory or file as input and creates a tar archive of
-# it. Then, it compresses the tar archive using gzip. The resulting compressed
-# file is named with a timestamp. If successful, it outputs a message indicating
-# the successful creation and verification of the compressed file.
+# Creates "<name> [<timestamp>].tar", verifies it, compresses it with gzip to
+# .tar.gz, removes the .tar, and tests the compressed file.
 
 function targzip() {
   local source
@@ -29,7 +27,7 @@ function targzip() {
   # Create tar archive
   tar --create --file="$tmpFile" --verify --verbose "$source" || return 1
 
-  # Determine the correct 'stat' command for the platform
+  # GNU stat (Linux) uses -c%s, BSD stat (macOS) uses -f%z
   local size
   if stat --version &>/dev/null; then
     size=$(stat -c%s "$tmpFile")
