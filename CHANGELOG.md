@@ -76,6 +76,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ci(release): tag version commit, fix mentions [2f591a9](https://github.com/homelab-alpha/shell-script/commit/2f591a96a2c3b654289ee781112bb995f484885e) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs(policy): fix timeout-minutes indentation [446a7e0](https://github.com/homelab-alpha/shell-script/commit/446a7e0575da9abbc4b2463b2b7cd562ce94663d) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: record the Kairos card checks [09a50a7](https://github.com/homelab-alpha/shell-script/commit/09a50a7282897d5e4eb6363a0a90288f08908bfd) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: fix spelling and grammar [be286d4](https://github.com/homelab-alpha/shell-script/commit/be286d449f0f646cae44c75958d7111f6d48777e) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: improve code comments [08f94e2](https://github.com/homelab-alpha/shell-script/commit/08f94e2f82c06757f988c15b1fe71ac64965070f) by [@homelab-alpha](https://github.com/homelab-alpha)
+- chore: sync code comments from blueprint [7b6114c](https://github.com/homelab-alpha/shell-script/commit/7b6114ca16a05835fa0fa444799b023d5af9db7e) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
@@ -103,6 +106,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(scripts): test each throttling flag bit [9abfcbc](https://github.com/homelab-alpha/shell-script/commit/9abfcbc6939ef8f6995f2b0958039caffeab2dba) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): make risky scripts safer [8ecbc26](https://github.com/homelab-alpha/shell-script/commit/8ecbc2625d5c0c147b399ec14903994fa37396bb) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): correct sync_containers help text [aefd48f](https://github.com/homelab-alpha/shell-script/commit/aefd48fadbe2de78c8bba27ff638857a0b7450ac) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix: correct script bugs [858c4a0](https://github.com/homelab-alpha/shell-script/commit/858c4a0c630764e45bf1bd3c05001b2bcdd2ee3b) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
