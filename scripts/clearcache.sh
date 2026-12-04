@@ -2,8 +2,8 @@
 
 # Filename: clearcache.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-18T12:08:45+02:00
-# Version: 1.0
+# Date: 2026-12-04T08:41:06+01:00
+# Version: 1.0.1
 
 # Description: This script writes the file system buffers to disk (sync) and
 # then drops the clean page cache (echo 1 > /proc/sys/vm/drop_caches).
@@ -34,6 +34,24 @@ log_message() {
   echo "[$log_timestamp] $1" >>"$log_file"
 }
 
+# Create the log directory and file first, so every message can be written
+if [ ! -d "$log_dir" ]; then
+  mkdir -p "$log_dir" || {
+    echo "ERROR: Unable to create log directory: $log_dir" >&2
+    exit 1
+  }
+  log_message "INFO: Log directory created: $log_dir"
+fi
+
+# Check if log file exists, if not, create it
+if [ ! -f "$log_file" ]; then
+  touch "$log_file" || {
+    echo "ERROR: Unable to create log file: $log_file" >&2
+    exit 1
+  }
+  log_message "INFO: Log file created: $log_file"
+fi
+
 # Start logging
 echo "" >>"$log_file"
 log_message "=== beginning of the log ==="
@@ -44,26 +62,6 @@ if [ "$EUID" -ne 0 ]; then
   log_message "ERROR: This script must be run as root or with sudo."
   log_message "=== end of the log ==="
   exit 1
-fi
-
-# Create log directory if it does not exist
-if [ ! -d "$log_dir" ]; then
-  mkdir -p "$log_dir" || {
-    log_message "ERROR: Unable to create log directory: $log_dir"
-    log_message "=== end of the log ==="
-    exit 1
-  }
-  log_message "INFO: Log directory created: $log_dir"
-fi
-
-# Check if log file exists, if not, create it
-if [ ! -f "$log_file" ]; then
-  touch "$log_file" || {
-    log_message "ERROR: Unable to create log file: $log_file"
-    log_message "=== end of the log ==="
-    exit 1
-  }
-  log_message "INFO: Log file created: $log_file"
 fi
 
 # Synchronize the file system
