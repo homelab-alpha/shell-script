@@ -33,6 +33,7 @@
 #   A workflow result is one of:
 #     "success"   the latest run passed: the badge shows passing
 #     "failure"   the latest run failed: the badge shows failing
+#                 (also "timed_out" and "startup_failure")
 #     "disabled"  the workflow exists but is turned off: the badge shows disabled
 #     "absent"    the workflow does not exist: the badge is empty, a
 #                 transparent image, so the README shows nothing
@@ -192,6 +193,9 @@ def run_status(result: object) -> tuple[str, str]:
 
 def text_width(text: str, bold: bool) -> float:
     """Estimate the rendered width of text in pixels at FONT_SIZE."""
+    # Average glyph widths as a fraction of the font size, by character class.
+    # The SVG sets textLength to this width, so the text always fits its tile,
+    # whatever font the viewer has.
     total = 0.0
     for char in text:
         if char in "iljI.,:;'|!()[] -":
@@ -213,6 +217,8 @@ def text_width(text: str, bold: bool) -> float:
 
 def render(badge: Badge) -> str:
     """Render one badge as an SVG document."""
+    # Left to right: padding, icon, label, value, the status dot of a live
+    # badge, padding. Each x position follows from the widths before it.
     label_w = text_width(badge.label, bold=False)
     value_w = text_width(badge.value, bold=True)
 

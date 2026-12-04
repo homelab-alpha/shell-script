@@ -86,6 +86,7 @@ def fail(message):
 
 
 def read_template(path, repo):
+    """Read the template from the path, or from the default branch of the repository when the file is missing."""
     try:
         with open(path, encoding="utf-8") as handle:
             return handle.read()
@@ -145,6 +146,7 @@ def main():
     # The screenshots section is optional and a workflow has nothing to show.
     text = SCREENSHOTS.sub("", text)
 
+    # The type of change is the only box with the type in backticks, such as `docs`.
     text = tick(text, f"`{args.kind}`")
     for needle in (*DEFAULT_CHECKS, *args.check):
         text = tick(text, needle)

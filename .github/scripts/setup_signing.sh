@@ -9,10 +9,11 @@
 #              workflows. Supports two strategies:
 #
 #              1. API signing (default) — Validates that GH_TOKEN / GITHUB_TOKEN
-#                 is available. Commits created via the GitHub Contents API
-#                 (gh api --method PUT "repos/$REPO/contents/...") and tags
-#                 created via gh release create are automatically signed and
-#                 marked as "Verified" by GitHub. No local Git or GPG
+#                 is available. GitHub signs commits created via the Contents
+#                 API (gh api --method PUT "repos/$REPO/contents/...") and marks
+#                 them "Verified". A tag created with gh release create is a
+#                 lightweight tag: it has no signature of its own and shows the
+#                 status of the commit it points to. No local Git or GPG
 #                 configuration is needed.
 #
 #              2. GPG signing — For workflows that require local git commit or
@@ -71,7 +72,8 @@ setup_api_signing() {
     return 1
   fi
 
-  # Verify the token has basic access
+  # Check that gh accepts the token. A reported problem is only a warning,
+  # because a token can still work for the API calls a workflow makes.
   local auth_check
   auth_check=$(gh auth status 2>&1 || true)
 
@@ -138,7 +140,7 @@ setup_gpg_signing() {
     return 1
   fi
 
-  # ── Mask sensitive values ──────────────────────────────────────────────
+  # ── Mask the key ID in the log ─────────────────────────────────────────
   echo "::add-mask::$gpg_key_id"
 
   # ── Configure Git ──────────────────────────────────────────────────────
@@ -161,7 +163,8 @@ AGENT_EOF
     gpgconf --kill gpg-agent 2>/dev/null || true
     gpgconf --launch gpg-agent 2>/dev/null || true
 
-    # Preset the passphrase so git commit/tag won't prompt
+    # Preset the passphrase in the agent (hex-encoded, cached until the agent
+    # stops) so git commit and git tag do not prompt for it.
     local keygrip
     keygrip=$(gpg --with-keygrip --list-secret-keys "$gpg_key_id" 2>/dev/null \
       | grep -A2 '^sec' \
