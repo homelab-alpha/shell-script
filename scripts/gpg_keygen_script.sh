@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Filename: gpg_keygen_script.sh
-# Author: GJS (homelab-aplha)
+# Author: GJS (homelab-alpha)
 # Date: 2024-12-07T13:18:41+01:00
 # Version: 1.0.1
 

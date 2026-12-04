@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Filename: user_accounts_info.sh
-# Author: GJS (homelab-aplha)
+# Author: GJS (homelab-alpha)
 # Date: 2026-12-01T14:00:00+00:00
 # Version: 1.0.2
 
