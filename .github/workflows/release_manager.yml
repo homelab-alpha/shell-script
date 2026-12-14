@@ -14,10 +14,12 @@ name: 🚀 Release Manager
 # announcement to GitHub Discussions (category "Announcements"). For release_type release it first
 # makes a commit that updates CHANGELOG.md and the version in package.json and package-lock.json, on
 # the branch chore/changelog-<tag>, and tags that commit, so the tag and the release have the new
-# version everywhere. A pull request brings the commit to main; merge it after the release. Start
-# Update Changelog by hand first. It runs by hand only, and has a dry run. A bare @name in the notes
-# (from a pull request title or the [Unreleased] text) is put in a code span, so GitHub mentions no
-# one and lists no stranger as a contributor; the "by [@login](...)" links still credit the authors.
+# version everywhere. A pull request brings the commit to main; merge it after the release. A
+# prerelease commits only the version files, on the temporary branch chore/prerelease-<tag>, which
+# is deleted after the release; the tag keeps that commit. Start Update Changelog by hand first. It
+# runs by hand only, and has a dry run. A bare @name in the notes (from a pull request title or the
+# [Unreleased] text) is put in a code span, so GitHub mentions no one and lists no stranger as a
+# contributor; the "by [@login](...)" links still credit the authors.
 
 on:
   workflow_dispatch:
@@ -250,6 +252,7 @@ jobs:
           OLD_TAG: ${{ steps.versioning.outputs.old_tag }}
           NEW_TAG: ${{ steps.versioning.outputs.new_tag }}
           REF_NAME: ${{ github.ref_name }}
+          LAST_RELEASE: ${{ steps.versioning.outputs.last_release }}
         run: |
           set -Eeuo pipefail
           echo "::group::📝 Creating release notes"
@@ -264,6 +267,10 @@ jobs:
           repo = os.environ["REPO"]
           old_tag = os.environ["OLD_TAG"]
           new_tag = os.environ["NEW_TAG"]
+          # A release compares with the last release, not with its own prereleases: v0.2.0 after
+          # v0.2.0-rc.2 covers everything since v0.1.0 (or since the baseline v0.0.0 without a release).
+          if os.environ["RELEASE_TYPE"] == "release":
+              old_tag = os.environ.get("LAST_RELEASE") or "v0.0.0"
 
           # An entry reads like an entry of CHANGELOG.md: the title of the pull request, the commit
           # on main, and the author, each with a link. The notes follow Keep a Changelog, in the
@@ -651,10 +658,13 @@ jobs:
           echo "::endgroup::"
 
       - name: 🔏 Create release commit
-        # A prerelease (alpha, beta, or rc) makes no commit: [Unreleased] stays as it is, the next
-        # release moves its entries to the section of that release, and the version stays.
-        # The release is tagged on this commit, so a failure here stops the release.
-        if: inputs.dry_run == false && inputs.release_type == 'release'
+        # A release commits CHANGELOG.md and the version files on chore/changelog-<tag>; a pull request
+        # brings it to main. A prerelease (alpha, beta, or rc) commits only the version files, on the
+        # temporary branch chore/prerelease-<tag>: [Unreleased] stays as it is, so the next release moves
+        # its entries to the section of that release. The prerelease commit is not merged anywhere; the tag
+        # keeps it, and the branch is deleted after the release. So a prerelease has its own
+        # version (for example 1.2.0-rc.1). The release is tagged on this commit, so a failure here stops it.
+        if: inputs.dry_run == false
         id: release_commit
         shell: bash
         env:
@@ -665,7 +675,18 @@ jobs:
           set -Eeuo pipefail
           echo "::group::🔏 Creating the release commit"
 
-          BRANCH="chore/changelog-${NEW_TAG}"
+          if [[ "$RELEASE_TYPE" == "release" ]]; then
+            BRANCH="chore/changelog-${NEW_TAG}"
+            INCLUDE_CHANGELOG=true
+          else
+            BRANCH="chore/prerelease-${NEW_TAG}"
+            INCLUDE_CHANGELOG=false
+            if [[ -z "${PACKAGE_FILES// /}" ]]; then
+              echo "::notice title=No version files::ℹ️ No version file changed, so the prerelease is tagged on ${BASE_BRANCH}"
+              echo "::endgroup::"
+              exit 0
+            fi
+          fi
 
           BASE_SHA=$(gh api "repos/${REPO}/git/ref/heads/${BASE_BRANCH}" \
             --jq '.object.sha')
@@ -681,15 +702,17 @@ jobs:
               -f sha="${BASE_SHA}" >/dev/null
           fi
 
-          # One commit holds CHANGELOG.md and the package files that exist, so the
+          # One commit holds CHANGELOG.md (a release only) and the version files that changed, so the
           # version in package.json and package-lock.json follows the release.
-          export BASE_SHA BRANCH
+          export BASE_SHA BRANCH INCLUDE_CHANGELOG
           python3 - <<'PY'
           import base64
           import json
           import os
 
-          files = ["CHANGELOG.md", *os.environ["PACKAGE_FILES"].split()]
+          files = os.environ["PACKAGE_FILES"].split()
+          if os.environ["INCLUDE_CHANGELOG"] == "true":
+              files.insert(0, "CHANGELOG.md")
           additions = []
           for path in files:
               with open(path, "rb") as handle:
@@ -704,7 +727,10 @@ jobs:
               "variables": {
                   "input": {
                       "branch": {"repositoryNameWithOwner": os.environ["REPO"], "branchName": os.environ["BRANCH"]},
-                      "message": {"headline": f"chore(release): {os.environ['NEW_TAG']}"},
+                      "message": {
+                          "headline": f"chore(release): {os.environ['NEW_TAG']}"
+                          + ("" if os.environ["INCLUDE_CHANGELOG"] == "true" else " (prerelease)")
+                      },
                       "expectedHeadOid": os.environ["BASE_SHA"],
                       "fileChanges": {"additions": additions},
                   }
@@ -801,7 +827,7 @@ jobs:
         shell: bash
         env:
           NEW_TAG: ${{ steps.versioning.outputs.new_tag }}
-          # A release is tagged on the release commit; a prerelease on the branch the workflow runs on.
+          # A release and a prerelease are tagged on their release commit; without one, on the branch.
           TARGET: ${{ steps.release_commit.outputs.sha || github.ref_name }}
         run: |
           set -Eeuo pipefail
@@ -824,6 +850,20 @@ jobs:
 
           echo "::notice title=Release Created::✅ ${NEW_TAG} published successfully"
           echo "::endgroup::"
+
+      - name: 🧹 Delete the prerelease branch
+        # The tag keeps the prerelease commit, so the temporary branch is not needed after the release.
+        if: always() && inputs.release_type != 'release' && steps.release_commit.outputs.branch != ''
+        shell: bash
+        env:
+          BRANCH: ${{ steps.release_commit.outputs.branch }}
+        run: |
+          set -Eeuo pipefail
+          if gh api --method DELETE "repos/${REPO}/git/refs/heads/${BRANCH}" >/dev/null 2>&1; then
+            echo "::notice title=Branch deleted::🧹 ${BRANCH} deleted; the tag keeps the prerelease commit"
+          else
+            echo "::warning title=Branch not deleted::⚠️ ${BRANCH} could not be deleted; delete it by hand"
+          fi
 
       - name: 📣 Post announcement to GitHub Discussions
         if: >-
@@ -966,7 +1006,7 @@ jobs:
           else
             case "${STEP_RELEASE_COMMIT_OUTCOME}" in
               success) COMMIT_STATUS="✅ ${RELEASE_COMMIT_SHA:0:7}" ;;
-              skipped) COMMIT_STATUS="⏭️ Skipped (prerelease)" ;;
+              skipped) COMMIT_STATUS="⏭️ Skipped" ;;
               *) COMMIT_STATUS="❌ Failed" ;;
             esac
 
