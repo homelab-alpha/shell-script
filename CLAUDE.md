@@ -92,6 +92,16 @@ These come from the repository blueprint and are mandatory.
   its title. It runs every 8 hours, not on every merge. Write the title as a
   conventional commit (`feat(app): add export command`), and do not add the
   entry by hand.
+- Run Update Changelog by hand before every release and every prerelease (alpha,
+  beta, rc). For a prerelease from an integration branch, set its input `base`
+  to that branch (for example `dev/v1.2.0/new-parser`), so the pull requests
+  merged into it are in the notes.
+- Release Manager bump: the first prerelease of a version uses the bump of that
+  version (`minor` for `v1.2.0-rc.1`); the next prerelease of the same version
+  uses `testing` (`v1.2.0-rc.2`). To publish that version as a release after its
+  prereleases, use `testing` with release type `release` (`v1.2.0`). `minor`
+  after an open prerelease counts from that prerelease and gives the next
+  version (`v1.3.0-rc.1`, or `v1.3.0` as a release).
 - The Update Copyright Year workflow (`copyright_year.yml`) sets the copyright
   year of the owner (NOTICE, LICENSE, README) to the current year on 1 January.
   Do not update that year by hand.

@@ -30,12 +30,25 @@ name: 📖 Update Changelog
 # The entries are committed to main in one commit. If main does not accept that
 # commit (a branch rule), the workflow opens one pull request with the entries
 # instead.
+#
+# Run by hand, the input base can name another branch, such as an integration
+# branch dev/v<version>/<topic>: the workflow then adds the pull requests merged
+# into that branch to the CHANGELOG.md of that branch, so a prerelease made from
+# it has them in its notes. Empty means the default branch (main). The pull
+# request that later merges such a branch into main gets no entry of its own,
+# because the pull requests merged into the branch already have one.
 
 on:
   schedule:
     - cron: "0 */8 * * *"
 
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Branch to read merged pull requests from and to write to (empty: the default branch)"
+        required: false
+        type: string
+        default: ""
 
 # No permission for the workflow as a whole. Each job asks for what it needs.
 permissions: {}
@@ -78,6 +91,8 @@ jobs:
 
       - name: 📝 Add the entries to CHANGELOG.md
         id: entry
+        env:
+          BASE_INPUT: ${{ inputs.base }}
         run: |
           set -Eeuo pipefail
           echo "::group::📝 Updating CHANGELOG.md"
@@ -202,6 +217,18 @@ jobs:
           if code != 0 or not out.strip():
               fail(f"The default branch could not be read: {err.strip()}", "Repository not found")
           base = out.strip()
+          default_branch = base
+
+          # A branch named by hand (an integration branch, for example) replaces the default branch.
+          requested = os.environ.get("BASE_INPUT", "").strip()
+          if requested:
+              if not re.fullmatch(r"[A-Za-z0-9._/-]+", requested) or ".." in requested:
+                  fail(f"'{requested}' is not a valid branch name", "Invalid branch")
+              code, _, err = gh("api", f"repos/{repo}/git/ref/heads/{requested}")
+              if code != 0:
+                  fail(f"The branch '{requested}' could not be read: {err.strip()}", "Branch not found")
+              base = requested
+              note("notice", "Branch", f"🌿 Using the branch '{base}' instead of '{default_branch}'")
 
           # Start one day before the last release (a prerelease counts too). Without a release, look back a week.
           code, out, _ = gh("api", f"repos/{repo}/releases?per_page=1", "--jq", ".[0].created_at // empty")
@@ -221,6 +248,23 @@ jobs:
           pulls = sorted(json.loads(out), key=lambda item: item["mergedAt"] or "")
           note("notice", "Pull requests", f"🔍 {len(pulls)} pull requests merged into '{base}' since {since}")
 
+          # The pull request that merges an integration branch (dev/<version>/<topic>, with pull requests merged into
+          # it) is left out: its step pull requests already have an entry, added with the input base. A dev/ branch
+          # without step pull requests keeps its own entry.
+          integration = {}
+
+
+          def is_integration(head):
+              if not head.startswith("dev/"):
+                  return False
+              if head not in integration:
+                  code, out, _ = gh(
+                      "pr", "list", "--repo", repo, "--state", "merged", "--base", head, "--limit", "1", "--json", "number"
+                  )
+                  integration[head] = code == 0 and bool(json.loads(out or "[]"))
+              return integration[head]
+
+
 
           def fetch(ref):
               code, out, err = gh("api", f"repos/{repo}/contents/{path}?ref={ref}")
@@ -237,6 +281,9 @@ jobs:
                   number = pr["number"]
                   login = (pr.get("author") or {}).get("login") or "ghost"
                   if (pr.get("author") or {}).get("is_bot") or login.endswith("[bot]"):
+                      continue
+                  if is_integration(pr.get("headRefName") or ""):
+                      note("notice", "Integration branch", f"⏭️ #{number} merges an integration branch: its pull requests are listed")
                       continue
                   sha = (pr.get("mergeCommit") or {}).get("oid") or ""
                   if not sha:
@@ -279,6 +326,8 @@ jobs:
 
           def pull_request(new_text, added, message):
               branch = "chore/changelog-update"
+              if base != default_branch:
+                  branch += "-" + re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")
               code, out, err = gh("api", f"repos/{repo}/git/ref/heads/{base}", "--jq", ".object.sha")
               if code != 0:
                   note("error", "Base not found", f"❌ The branch '{base}' could not be read: {err.strip()}")
