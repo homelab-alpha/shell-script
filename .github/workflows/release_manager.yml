@@ -877,8 +877,6 @@ jobs:
           set -Eeuo pipefail
           echo "::group::📣 Posting announcement to GitHub Discussions"
 
-          RELEASE_URL="https://github.com/${REPO}/releases/tag/${NEW_TAG}"
-
           REPO_ID=$(gh api graphql \
             -f query='query($owner: String!, $name: String!) {
               repository(owner: $owner, name: $name) { id }
@@ -910,70 +908,78 @@ jobs:
             exit 1
           fi
 
-          RELEASE_NOTES_BODY=$(cat release_notes.md)
-
           case "$BUMP_TYPE" in
-            hotfix)
-              ANNOUNCEMENT_TITLE="🚑 Hotfix ${NEW_TAG}"
-              INTRO="**${NEW_TAG}** is a hotfix: an urgent fix of the last release. Please update soon."
-              ;;
-            coldfix)
-              ANNOUNCEMENT_TITLE="🧊 Cold fix ${NEW_TAG}"
-              INTRO="**${NEW_TAG}** is a cold fix: a planned fix of the last release, ready for testing."
-              ;;
-            *)
-              ANNOUNCEMENT_TITLE="🚀 Release ${NEW_TAG}"
-              INTRO="We are happy to announce the release of **${NEW_TAG}**."
-              ;;
+            hotfix) ANNOUNCEMENT_TITLE="🚑 Hotfix ${NEW_TAG}" ;;
+            coldfix) ANNOUNCEMENT_TITLE="🧊 Cold fix ${NEW_TAG}" ;;
+            *) ANNOUNCEMENT_TITLE="🚀 Release ${NEW_TAG}" ;;
           esac
-
-          WARNING=""
           if [[ "${BREAKING_COUNT}" != "0" ]]; then
             ANNOUNCEMENT_TITLE="${ANNOUNCEMENT_TITLE} (breaking changes)"
-            WARNING="> [!WARNING]
-          >
-          > This release has ${BREAKING_COUNT} breaking change(s). Read **Breaking Changes** below before you
-          > update: existing functionality behaves differently.
-          "
           fi
 
-          ANNOUNCEMENT_BODY="## 📣 ${NEW_TAG} has been released!
+          # The API does not use the discussion form, so the body is written in the format of a filled-in
+          # form (.github/DISCUSSION_TEMPLATE/announcements.yml), and the labels of the form are added below.
+          python3 .github/scripts/announcement_body.py \
+            --repo "$REPO" \
+            --tag "$NEW_TAG" \
+            --bump-type "$BUMP_TYPE" \
+            --breaking "$BREAKING_COUNT" \
+            --notes release_notes.md \
+            --labels-file announcement_labels.txt \
+            > announcement_body.md
 
-          ${INTRO}
-
-          ${WARNING}
-          ${RELEASE_NOTES_BODY}
-
-          ---
-
-          📦 **[View the full release on GitHub](${RELEASE_URL})**
-
-          Thank you to everyone who contributed to this release! 🙏"
-
-          ESCAPED_BODY=$(printf '%s' "$ANNOUNCEMENT_BODY" \
-            | sed 's/\\/\\\\/g; s/"/\\"/g; s/$/\\n/' \
-            | tr -d '\n')
-
-          DISCUSSION_URL=$(gh api graphql \
-            -f query="mutation {
+          # The body is passed as a GraphQL variable from the file, so quotes and backslashes need no escaping.
+          read -r DISCUSSION_ID DISCUSSION_URL < <(gh api graphql \
+            -f query='mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
               createDiscussion(input: {
-                repositoryId: \"${REPO_ID}\",
-                categoryId: \"${CATEGORY_ID}\",
-                title: \"${ANNOUNCEMENT_TITLE}\",
-                body: \"${ESCAPED_BODY}\"
+                repositoryId: $repositoryId, categoryId: $categoryId, title: $title, body: $body
               }) {
-                discussion { url }
+                discussion { id url }
               }
-            }" \
-            --jq '.data.createDiscussion.discussion.url')
+            }' \
+            -f repositoryId="$REPO_ID" \
+            -f categoryId="$CATEGORY_ID" \
+            -f title="$ANNOUNCEMENT_TITLE" \
+            -F body=@announcement_body.md \
+            --jq '.data.createDiscussion.discussion | "\(.id) \(.url)"')
 
-          if [[ -z "$DISCUSSION_URL" ]]; then
+          if [[ -z "${DISCUSSION_URL:-}" ]]; then
             echo "::error title=Discussion Error::❌ Failed to create announcement discussion"
             exit 1
           fi
 
           echo "discussion_url=${DISCUSSION_URL}" >> "$GITHUB_OUTPUT"
           echo "::notice title=Announcement Posted::📣 Discussion created at ${DISCUSSION_URL}"
+
+          # Labels of the form. A missing label is only a warning: the announcement is already posted.
+          LABEL_IDS=()
+          while IFS= read -r LABEL; do
+            [[ -z "$LABEL" ]] && continue
+            ENCODED=$(jq -rn --arg label "$LABEL" '$label | @uri')
+            if LABEL_ID=$(gh api "repos/${REPO}/labels/${ENCODED}" --jq '.node_id' 2>/dev/null); then
+              LABEL_IDS+=("$LABEL_ID")
+            else
+              echo "::warning title=Label Not Found::⚠️ The label '${LABEL}' does not exist, so it is not added"
+            fi
+          done < announcement_labels.txt
+
+          if (( ${#LABEL_IDS[@]} > 0 )); then
+            LABEL_ARGS=()
+            for LABEL_ID in "${LABEL_IDS[@]}"; do
+              LABEL_ARGS+=(-f "labelIds[]=${LABEL_ID}")
+            done
+            if gh api graphql \
+              -f query='mutation($id: ID!, $labelIds: [ID!]!) {
+                addLabelsToLabelable(input: {labelableId: $id, labelIds: $labelIds}) { clientMutationId }
+              }' \
+              -f id="$DISCUSSION_ID" \
+              "${LABEL_ARGS[@]}" > /dev/null; then
+              echo "::notice title=Labels Added::🏷️ Added ${#LABEL_IDS[@]} label(s) to the announcement"
+            else
+              echo "::warning title=Labels Not Added::⚠️ The labels could not be added to the announcement"
+            fi
+          fi
+
           echo "::endgroup::"
 
       - name: 📊 Generate job summary
