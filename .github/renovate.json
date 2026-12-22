@@ -91,10 +91,10 @@
       "groupName": "go modules"
     },
     {
-      "description": "Keep Node.js on major version 24 (LTS)",
+      "description": "Keep Node.js on major version 26 (LTS)",
       "matchPackageNames": ["node", "@types/node"],
       "matchManagers": ["npm", "nodenv", "dockerfile"],
-      "allowedVersions": "^24.0.0"
+      "allowedVersions": "^26.0.0"
     },
     {
       "description": "Label every update type and dependency in the pull request, also in a group (up to 15 dependencies)",
