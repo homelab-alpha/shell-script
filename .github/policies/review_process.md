@@ -231,8 +231,8 @@ review process:
 - **Grouping**: updates of the same kind arrive in one pull request, for example
   "github actions (minor)", "npm (non-major)", or "docker compose (non-major)".
   Major updates stay in their own pull request.
-- **Release age**: Renovate opens the pull request for the newest version at
-  once, but its check stays pending until the release is 3 days old.
+- **Release age**: Renovate proposes the newest version that is at least 3 days
+  old and opens no pull request before that. Security updates do not wait.
 - **Maintainer review**: Renovate never automerges. A maintainer reviews and
   merges every update.
 - **Security vulnerability updates** are prioritized, labeled `security`, and

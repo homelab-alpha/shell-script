@@ -16,6 +16,7 @@
   "timezone": "Europe/Amsterdam",
   "schedule": [],
   "rangeStrategy": "bump",
+  "postUpdateOptions": ["npmInstallTwice"],
   "ignoreDeps": [],
   "ignorePaths": [],
   "assignees": [],
@@ -152,7 +153,7 @@
     "163113183+homelab-alpha@users.noreply.github.com",
     "41898282+github-actions[bot]@users.noreply.github.com"
   ],
-  "internalChecksFilter": "none",
+  "internalChecksFilter": "strict",
   "minimumReleaseAge": "3 days",
   "customManagers": [
     {
