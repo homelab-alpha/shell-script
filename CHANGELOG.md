@@ -81,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: improve code comments [08f94e2](https://github.com/homelab-alpha/shell-script/commit/08f94e2f82c06757f988c15b1fe71ac64965070f) by [@homelab-alpha](https://github.com/homelab-alpha)
 - chore: sync code comments from blueprint [7b6114c](https://github.com/homelab-alpha/shell-script/commit/7b6114ca16a05835fa0fa444799b023d5af9db7e) by [@homelab-alpha](https://github.com/homelab-alpha)
 - chore(workflow): sync release and changelog [95bc211](https://github.com/homelab-alpha/shell-script/commit/95bc211234dfdccb7c8fdc49c8724d23f9210851) by [@homelab-alpha](https://github.com/homelab-alpha)
+- build(node): move dev tooling to Node.js 26 LTS [69da142](https://github.com/homelab-alpha/shell-script/commit/69da14273cb8e5d9028b5a7d0415070b3f962e54) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
@@ -109,6 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(scripts): make risky scripts safer [8ecbc26](https://github.com/homelab-alpha/shell-script/commit/8ecbc2625d5c0c147b399ec14903994fa37396bb) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): correct sync_containers help text [aefd48f](https://github.com/homelab-alpha/shell-script/commit/aefd48fadbe2de78c8bba27ff638857a0b7450ac) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix: correct script bugs [858c4a0](https://github.com/homelab-alpha/shell-script/commit/858c4a0c630764e45bf1bd3c05001b2bcdd2ee3b) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(renovate): prevent broken npm lockfiles [b5efc2b](https://github.com/homelab-alpha/shell-script/commit/b5efc2b15088c452adaddd06766afb7778057cd4) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
