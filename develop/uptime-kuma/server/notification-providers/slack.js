@@ -131,9 +131,7 @@ function logMessage(logLevel, message, additionalInfo = null) {
   // Each section of the message is colorized based on the defined color codes.
   let logMessage = `${colors.timestamp}${timestamp}${colors.reset} `;
   logMessage += `${colors.white}[${colors.scriptName}${scriptName}${colors.white}]${colors.reset} `;
-  logMessage += `${getLogLevelColor(logLevel)}${logLevel}:${
-    colors.reset
-  } ${message}`;
+  logMessage += `${getLogLevelColor(logLevel)}${logLevel}:${colors.reset} ${message}`;
 
   // If additional information is provided, include it in the log message.
   if (additionalInfo) {
@@ -180,35 +178,26 @@ class Slack extends NotificationProvider {
     ];
 
     // Log the start of the validation process
-    completeLogDebug(
-      "Starting validation of Slack notification configuration",
-      {
-        notification,
-      },
-    );
+    completeLogDebug("Starting validation of Slack notification configuration", {
+      notification,
+    });
 
     // Check each required field and log errors if any are missing
     requiredFields.forEach(({ field, message }) => {
       if (!notification[field]) {
-        completeLogError(
-          "Missing required field in Slack notification configuration",
-          {
-            field, // Name of the missing field
-            message, // Error message to provide context
-            notification, // Current state of the notification object
-          },
-        );
+        completeLogError("Missing required field in Slack notification configuration", {
+          field, // Name of the missing field
+          message, // Error message to provide context
+          notification, // Current state of the notification object
+        });
         throw new Error(message); // Halt execution if a field is missing
       }
     });
 
     // Log success when all required fields are validated
-    completeLogDebug(
-      "All required fields are present in Slack notification configuration",
-      {
-        requiredFields: requiredFields.map((field) => field.field),
-      },
-    );
+    completeLogDebug("All required fields are present in Slack notification configuration", {
+      requiredFields: requiredFields.map((field) => field.field),
+    });
 
     // Handle Slack icon emoji: set default or confirm custom
     if (!notification.slackiconemo) {
@@ -271,80 +260,32 @@ class Slack extends NotificationProvider {
       "Europe/Zurich": ["Europe", "Switzerland", "Central European Time"],
 
       // North America
-      "America/Chicago": [
-        "North America",
-        "United States",
-        "Central Standard Time",
-      ],
-      "America/Denver": [
-        "North America",
-        "United States",
-        "Mountain Standard Time",
-      ],
-      "America/Detroit": [
-        "North America",
-        "United States",
-        "Eastern Standard Time",
-      ],
-      "America/Houston": [
-        "North America",
-        "United States",
-        "Central Standard Time",
-      ],
-      "America/Indianapolis": [
-        "North America",
-        "United States",
-        "Eastern Standard Time",
-      ],
-      "America/Los_Angeles": [
-        "North America",
-        "United States",
-        "Pacific Standard Time",
-      ],
-      "America/Mexico_City": [
-        "North America",
-        "Mexico",
-        "Central Standard Time",
-      ],
-      "America/New_York": [
-        "North America",
-        "United States",
-        "Eastern Standard Time",
-      ],
+      "America/Chicago": ["North America", "United States", "Central Standard Time"],
+      "America/Denver": ["North America", "United States", "Mountain Standard Time"],
+      "America/Detroit": ["North America", "United States", "Eastern Standard Time"],
+      "America/Houston": ["North America", "United States", "Central Standard Time"],
+      "America/Indianapolis": ["North America", "United States", "Eastern Standard Time"],
+      "America/Los_Angeles": ["North America", "United States", "Pacific Standard Time"],
+      "America/Mexico_City": ["North America", "Mexico", "Central Standard Time"],
+      "America/New_York": ["North America", "United States", "Eastern Standard Time"],
       "America/Regina": ["North America", "Canada", "Central Standard Time"],
       "America/Toronto": ["North America", "Canada", "Eastern Standard Time"],
       "America/Vancouver": ["North America", "Canada", "Pacific Standard Time"],
       "America/Winnipeg": ["North America", "Canada", "Central Standard Time"],
 
       // South America
-      "America/Argentina/Buenos_Aires": [
-        "South America",
-        "Argentina",
-        "Argentina Time",
-      ],
+      "America/Argentina/Buenos_Aires": ["South America", "Argentina", "Argentina Time"],
       "America/Asuncion": ["South America", "Paraguay", "Paraguay Time"],
       "America/Bahia": ["South America", "Brazil", "Brasilia Time"],
-      "America/Barbados": [
-        "South America",
-        "Barbados",
-        "Atlantic Standard Time",
-      ],
+      "America/Barbados": ["South America", "Barbados", "Atlantic Standard Time"],
       "America/Belize": ["South America", "Belize", "Central Standard Time"],
       "America/Colombia": ["South America", "Colombia", "Colombia Time"],
       "America/Curacao": ["South America", "Curacao", "Atlantic Standard Time"],
-      "America/Guatemala": [
-        "South America",
-        "Guatemala",
-        "Central Standard Time",
-      ],
+      "America/Guatemala": ["South America", "Guatemala", "Central Standard Time"],
       "America/Guayaquil": ["South America", "Ecuador", "Ecuador Time"],
       "America/Lima": ["South America", "Peru", "Peru Time"],
       "America/Panama": ["South America", "Panama", "Eastern Standard Time"],
-      "America/Port_of_Spain": [
-        "South America",
-        "Trinidad and Tobago",
-        "Atlantic Standard Time",
-      ],
+      "America/Port_of_Spain": ["South America", "Trinidad and Tobago", "Atlantic Standard Time"],
       "America/Santiago": ["South America", "Chile", "Chile Standard Time"],
       "America/Sao_Paulo": ["South America", "Brazil", "Brasilia Time"],
 
@@ -375,47 +316,19 @@ class Slack extends NotificationProvider {
       "Asia/Yangon": ["Asia", "Myanmar", "Myanmar Time"],
 
       // Australia
-      "Australia/Adelaide": [
-        "Australia",
-        "Australia",
-        "Australian Central Standard Time",
-      ],
-      "Australia/Brisbane": [
-        "Australia",
-        "Australia",
-        "Australian Eastern Standard Time",
-      ],
-      "Australia/Darwin": [
-        "Australia",
-        "Australia",
-        "Australian Central Standard Time",
-      ],
-      "Australia/Hobart": [
-        "Australia",
-        "Australia",
-        "Australian Eastern Daylight Time",
-      ],
-      "Australia/Melbourne": [
-        "Australia",
-        "Australia",
-        "Australian Eastern Daylight Time",
-      ],
-      "Australia/Sydney": [
-        "Australia",
-        "Australia",
-        "Australian Eastern Daylight Time",
-      ],
+      "Australia/Adelaide": ["Australia", "Australia", "Australian Central Standard Time"],
+      "Australia/Brisbane": ["Australia", "Australia", "Australian Eastern Standard Time"],
+      "Australia/Darwin": ["Australia", "Australia", "Australian Central Standard Time"],
+      "Australia/Hobart": ["Australia", "Australia", "Australian Eastern Daylight Time"],
+      "Australia/Melbourne": ["Australia", "Australia", "Australian Eastern Daylight Time"],
+      "Australia/Sydney": ["Australia", "Australia", "Australian Eastern Daylight Time"],
 
       // Africa
       "Africa/Addis_Ababa": ["Africa", "Ethiopia", "East Africa Time"],
       "Africa/Cairo": ["Africa", "Egypt", "Eastern European Time"],
       "Africa/Casablanca": ["Africa", "Morocco", "Western European Time"],
       "Africa/Harare": ["Africa", "Zimbabwe", "Central Africa Time"],
-      "Africa/Johannesburg": [
-        "Africa",
-        "South Africa",
-        "South Africa Standard Time",
-      ],
+      "Africa/Johannesburg": ["Africa", "South Africa", "South Africa Standard Time"],
       "Africa/Khartoum": ["Africa", "Sudan", "Central Africa Time"],
       "Africa/Lagos": ["Africa", "Nigeria", "West Africa Time"],
       "Africa/Nairobi": ["Africa", "Kenya", "East Africa Time"],
@@ -428,59 +341,30 @@ class Slack extends NotificationProvider {
       "Asia/Riyadh": ["Asia", "Saudi Arabia", "Arabian Standard Time"],
 
       // Pacific
-      "Pacific/Auckland": [
-        "Pacific",
-        "New Zealand",
-        "New Zealand Standard Time",
-      ],
+      "Pacific/Auckland": ["Pacific", "New Zealand", "New Zealand Standard Time"],
       "Pacific/Fiji": ["Pacific", "Fiji", "Fiji Time"],
       "Pacific/Guam": ["Pacific", "Guam", "Chamorro Standard Time"],
-      "Pacific/Honolulu": [
-        "Pacific",
-        "Hawaii",
-        "Hawaii-Aleutian Standard Time",
-      ],
+      "Pacific/Honolulu": ["Pacific", "Hawaii", "Hawaii-Aleutian Standard Time"],
       "Pacific/Pago_Pago": ["Pacific", "American Samoa", "Samoa Standard Time"],
-      "Pacific/Port_Moresby": [
-        "Pacific",
-        "Papua New Guinea",
-        "Papua New Guinea Time",
-      ],
+      "Pacific/Port_Moresby": ["Pacific", "Papua New Guinea", "Papua New Guinea Time"],
       "Pacific/Suva": ["Pacific", "Fiji", "Fiji Time"],
       "Pacific/Tarawa": ["Pacific", "Kiribati", "Gilbert Island Time"],
-      "Pacific/Wellington": [
-        "Pacific",
-        "New Zealand",
-        "New Zealand Standard Time",
-      ],
+      "Pacific/Wellington": ["Pacific", "New Zealand", "New Zealand Standard Time"],
 
       // Other regions
       "Antarctica/Palmer": ["Other", "Antarctica", "Chile Summer Time"],
       "Antarctica/Vostok": ["Other", "Antarctica", "Vostok Time"],
-      "Indian/Chagos": [
-        "Other",
-        "British Indian Ocean Territory",
-        "Indian Ocean Territory Time",
-      ],
+      "Indian/Chagos": ["Other", "British Indian Ocean Territory", "Indian Ocean Territory Time"],
       "Indian/Mauritius": ["Other", "Mauritius", "Mauritius Time"],
       "Indian/Reunion": ["Other", "Réunion", "Réunion Time"],
-      "Indian/Christmas": [
-        "Other",
-        "Australia",
-        "Australia Western Standard Time",
-      ],
-      "Indian/Kerguelen": [
-        "Other",
-        "France",
-        "French Southern and Antarctic Time",
-      ],
+      "Indian/Christmas": ["Other", "Australia", "Australia Western Standard Time"],
+      "Indian/Kerguelen": ["Other", "France", "French Southern and Antarctic Time"],
       "Indian/Maldives": ["Other", "Maldives", "Maldives Time"],
       "Indian/Seychelles": ["Other", "Seychelles", "Seychelles Time"],
     };
 
     // Retrieve the corresponding information for the given timezone, default to null if not found
-    const [continent = null, country = null, localTimezone = null] =
-      timezoneToInfo[timezone] ?? [];
+    const [continent = null, country = null, localTimezone = null] = timezoneToInfo[timezone] ?? [];
 
     // Log the result with detailed information
     if (logLevelsEnabled.debug) {
@@ -506,9 +390,7 @@ class Slack extends NotificationProvider {
   formatDay(utcTime, timezone) {
     if (!utcTime || !timezone) {
       if (logLevelsEnabled.error) {
-        completeLogDebug(
-          "Invalid input: Both utcTime and timezone are required.",
-        );
+        completeLogDebug("Invalid input: Both utcTime and timezone are required.");
       }
       return null;
     }
@@ -526,9 +408,7 @@ class Slack extends NotificationProvider {
   formatDate(utcTime, timezone) {
     if (!utcTime || !timezone) {
       if (logLevelsEnabled.error) {
-        completeLogDebug(
-          "Invalid input: Both utcTime and timezone are required.",
-        );
+        completeLogDebug("Invalid input: Both utcTime and timezone are required.");
       }
       return null;
     }
@@ -546,9 +426,7 @@ class Slack extends NotificationProvider {
   formatTime(utcTime, timezone) {
     if (!utcTime || !timezone) {
       if (logLevelsEnabled.error) {
-        completeLogDebug(
-          "Invalid input: Both utcTime and timezone are required.",
-        );
+        completeLogDebug("Invalid input: Both utcTime and timezone are required.");
       }
       return null;
     }
@@ -612,8 +490,7 @@ class Slack extends NotificationProvider {
           break;
         case 5:
           // SLACK NOTIFICATION TEST: Triggered manually to test the Slack integration
-          statusMessage =
-            "This notification has been manually triggered to test the Slack notification system.";
+          statusMessage = "This notification has been manually triggered to test the Slack notification system.";
           break;
         case 6:
           // REPORT: Fallback Message, issue detected
@@ -640,36 +517,25 @@ class Slack extends NotificationProvider {
       completeLogDebug("Monitor Type:", monitorType);
 
       // Get the monitor port, ensuring it's a valid number and converting to string if valid, or return null if not available.
-      const monitorPort =
-        monitor.port && typeof monitor.port === "number"
-          ? String(monitor.port)
-          : null;
+      const monitorPort = monitor.port && typeof monitor.port === "number" ? String(monitor.port) : null;
       completeLogDebug("Monitor Port:", monitorPort);
 
       // Get the monitor interval (in seconds), trimming any extra spaces, or returning null if not available.
       // Add " Seconds" to the value if available.
-      const monitorInterval = monitor.interval
-        ? String(monitor.interval).trim() + " Seconds"
-        : null;
+      const monitorInterval = monitor.interval ? String(monitor.interval).trim() + " Seconds" : null;
       completeLogDebug("Monitor Interval:", monitorInterval);
 
       // Get the maximum retries for the monitor, trimming any extra spaces, or returning null if not available.
-      const monitorMaxretries = monitor.maxretries
-        ? String(monitor.maxretries).trim()
-        : null;
+      const monitorMaxretries = monitor.maxretries ? String(monitor.maxretries).trim() : null;
       completeLogDebug("Monitor Max Retries:", monitorMaxretries);
 
       // Get the monitor's resend interval (in failures), trimming extra spaces or returning null if not available.
       // Add " Failures" to the value if available.
-      const monitorResendInterval = monitor.resendInterval
-        ? String(monitor.resendInterval).trim() + " Failures"
-        : null;
+      const monitorResendInterval = monitor.resendInterval ? String(monitor.resendInterval).trim() + " Failures" : null;
       completeLogDebug("Monitor Resend Interval:", monitorResendInterval);
 
       // Get the description of the monitor, trimming extra spaces, or returning null if not available.
-      const monitorDescription = monitor.description
-        ? monitor.description.trim()
-        : null;
+      const monitorDescription = monitor.description ? monitor.description.trim() : null;
       completeLogDebug("Monitor Description:", monitorDescription);
 
       // Get the monitor's keyword, trimming extra spaces, or returning null if not available.
@@ -677,30 +543,21 @@ class Slack extends NotificationProvider {
       completeLogDebug("Monitor Keyword:", monitorKeyword);
 
       // Get the monitor's invert keyword, trimming extra spaces or returning null if not available.
-      const monitorInvertKeyword =
-        typeof monitor.invertKeyword === "string"
-          ? monitor.invertKeyword.trim()
-          : null;
+      const monitorInvertKeyword = typeof monitor.invertKeyword === "string" ? monitor.invertKeyword.trim() : null;
       completeLogDebug("Monitor Invert Keyword:", monitorInvertKeyword);
 
       // Get the monitor's upside-down flag, trimming extra spaces or returning null if not available.
-      const monitorUpsideDown = monitor.upsideDown
-        ? String(monitor.upsideDown).trim()
-        : null;
+      const monitorUpsideDown = monitor.upsideDown ? String(monitor.upsideDown).trim() : null;
       completeLogDebug("Monitor Upside Down:", monitorUpsideDown);
 
       // Get the monitor's TLS ignore flag, trimming any extra spaces or returning null if not available.
-      const monitorIgnoreTLS = monitor.ignoreTls
-        ? String(monitor.ignoreTls).trim()
-        : null;
+      const monitorIgnoreTLS = monitor.ignoreTls ? String(monitor.ignoreTls).trim() : null;
       completeLogDebug("Monitor Ignore TLS:", monitorIgnoreTLS);
 
       // Check if the heartbeat message is a valid string and not "N/A".
       // If valid, trim any leading or trailing spaces. Otherwise, set to null.
       const monitorDetails =
-        typeof heartbeat.msg === "string" && heartbeat.msg.trim() !== "N/A"
-          ? heartbeat.msg.trim()
-          : null;
+        typeof heartbeat.msg === "string" && heartbeat.msg.trim() !== "N/A" ? heartbeat.msg.trim() : null;
 
       // Log the monitor details for debugging purposes.
       completeLogDebug("Monitor Details:", monitorDetails);
@@ -713,21 +570,10 @@ class Slack extends NotificationProvider {
       }
 
       // Format the local day, date, and time based on the heartbeat data and timezone
-      const timezoneInfo = this.getAllInformationFromTimezone(
-        heartbeat.timezone,
-      );
-      const localDay = this.formatDay(
-        heartbeat.localDateTime,
-        heartbeat.timezone,
-      );
-      const localDate = this.formatDate(
-        heartbeat.localDateTime,
-        heartbeat.timezone,
-      );
-      const localTime = this.formatTime(
-        heartbeat.localDateTime,
-        heartbeat.timezone,
-      );
+      const timezoneInfo = this.getAllInformationFromTimezone(heartbeat.timezone);
+      const localDay = this.formatDay(heartbeat.localDateTime, heartbeat.timezone);
+      const localDate = this.formatDate(heartbeat.localDateTime, heartbeat.timezone);
+      const localTime = this.formatTime(heartbeat.localDateTime, heartbeat.timezone);
 
       // Log monitor status and timezone-related information for debugging
       completeLogDebug("Formatted monitor information", {
@@ -778,9 +624,7 @@ class Slack extends NotificationProvider {
         }
 
         // Log the unrecognized tag for debugging purposes
-        completeLogDebug(
-          `Tag '${tagName}' doesn't match a known priority pattern. Defaulting to priority 7.`,
-        );
+        completeLogDebug(`Tag '${tagName}' doesn't match a known priority pattern. Defaulting to priority 7.`);
         return 7; // Default priority for unrecognized tags
       };
 
@@ -800,9 +644,7 @@ class Slack extends NotificationProvider {
         : [];
 
       // Generate the display text from sorted tags, handle empty tags
-      const tagText = sortedTags.length
-        ? sortedTags.map((tag) => tag.name).join("\n - ")
-        : null; // Title-value with newline
+      const tagText = sortedTags.length ? sortedTags.map((tag) => tag.name).join("\n - ") : null; // Title-value with newline
 
       // Log the results of sorting and the generated display text
       completeLogDebug("Tags sorted successfully.", {
@@ -823,43 +665,28 @@ class Slack extends NotificationProvider {
       // eslint-disable-next-line no-inner-declarations
       function formatSection(title, value, groupSettings) {
         // Log the title, value, and groupSettings passed to the function for debugging purposes
-        completeLogDebug(
-          "Formatting section with title:",
-          title,
-          "value:",
-          value,
-          "groupSettings:",
-          groupSettings,
-        );
+        completeLogDebug("Formatting section with title:", title, "value:", value, "groupSettings:", groupSettings);
 
         // Switch-case to handle different group settings for formatting
         switch (groupSettings) {
           case "setting-00":
             // Format: Title-value with no newline
-            completeLogDebug(
-              "Applied 'setting-00': Title-value with no newline",
-            );
+            completeLogDebug("Applied 'setting-00': Title-value with no newline");
             return `*${title}:* ${value}`;
 
           case "setting-01":
             // Format: Title-value with a newline after the value
-            completeLogDebug(
-              "Applied 'setting-01': Title-value with a newline after the value",
-            );
+            completeLogDebug("Applied 'setting-01': Title-value with a newline after the value");
             return `*${title}:* ${value}\n`;
 
           case "setting-02":
             // Format: Title-value with newlines before the title and value
-            completeLogDebug(
-              "Applied 'setting-02': Title-value with newlines before the title and value",
-            );
+            completeLogDebug("Applied 'setting-02': Title-value with newlines before the title and value");
             return `\n*${title}:*\n${value}`;
 
           case "setting-03":
             // Format: Title-value with a bullet point before the value
-            completeLogDebug(
-              "Applied 'setting-03': Title-value with a bullet point before the value",
-            );
+            completeLogDebug("Applied 'setting-03': Title-value with a bullet point before the value");
             return `\n*${title}:*\n - ${value}`;
 
           case "setting-04":
@@ -875,9 +702,7 @@ class Slack extends NotificationProvider {
 
           case "setting-05":
             // Format: Title-value with newline before the title
-            completeLogDebug(
-              "Applied 'setting-05': Title-value with newline before the title",
-            );
+            completeLogDebug("Applied 'setting-05': Title-value with newline before the title");
             return `\n*${title}:* ${value}`;
 
           default:
@@ -898,63 +723,31 @@ class Slack extends NotificationProvider {
        */
       const groupMonitor = [
         // Format sections using different settings for various monitor attributes
-        monitor.name
-          ? formatSection("Monitor", monitor.name, "setting-00")
-          : null,
-        statusMessage
-          ? formatSection("Status", statusMessage, "setting-00")
-          : null,
+        monitor.name ? formatSection("Monitor", monitor.name, "setting-00") : null,
+        statusMessage ? formatSection("Status", statusMessage, "setting-00") : null,
         monitorType ? formatSection("Type", monitorType, "setting-00") : null,
         monitorPort ? formatSection("Port", monitorPort, "setting-00") : null,
-        monitorInterval
-          ? formatSection("Interval", monitorInterval, "setting-00")
-          : null,
-        monitorMaxretries
-          ? formatSection("Retries", monitorMaxretries, "setting-00")
-          : null,
-        monitorResendInterval
-          ? formatSection(
-              "Resend Notification After",
-              monitorResendInterval,
-              "setting-00",
-            )
-          : null,
+        monitorInterval ? formatSection("Interval", monitorInterval, "setting-00") : null,
+        monitorMaxretries ? formatSection("Retries", monitorMaxretries, "setting-00") : null,
+        monitorResendInterval ? formatSection("Resend Notification After", monitorResendInterval, "setting-00") : null,
 
-        timezoneInfo.continent
-          ? formatSection("Continent", timezoneInfo.continent, "setting-05")
-          : null,
-        timezoneInfo.country
-          ? formatSection("Country", timezoneInfo.country, "setting-00")
-          : null,
-        timezoneInfo.localTimezone
-          ? formatSection("Time-zone", timezoneInfo.localTimezone, "setting-00")
-          : null,
+        timezoneInfo.continent ? formatSection("Continent", timezoneInfo.continent, "setting-05") : null,
+        timezoneInfo.country ? formatSection("Country", timezoneInfo.country, "setting-00") : null,
+        timezoneInfo.localTimezone ? formatSection("Time-zone", timezoneInfo.localTimezone, "setting-00") : null,
         localDay ? formatSection("Day", localDay, "setting-00") : null,
         localDate ? formatSection("Date", localDate, "setting-00") : null,
         localTime ? formatSection("Time", localTime, "setting-00") : null,
 
         tagText ? formatSection("Tags", tagText, "setting-03") : null,
 
-        monitorDescription
-          ? formatSection("Description", monitorDescription, "setting-02")
-          : null,
+        monitorDescription ? formatSection("Description", monitorDescription, "setting-02") : null,
 
-        monitorKeyword
-          ? formatSection("Keyword", monitorKeyword, "setting-05")
-          : null,
-        monitorInvertKeyword
-          ? formatSection("Invert Keyword", monitorInvertKeyword, "setting-05")
-          : null,
-        monitorUpsideDown
-          ? formatSection("Upside Down", monitorUpsideDown, "setting-05")
-          : null,
-        monitorIgnoreTLS
-          ? formatSection("Ignore TLS", monitorIgnoreTLS, "setting-05")
-          : null,
+        monitorKeyword ? formatSection("Keyword", monitorKeyword, "setting-05") : null,
+        monitorInvertKeyword ? formatSection("Invert Keyword", monitorInvertKeyword, "setting-05") : null,
+        monitorUpsideDown ? formatSection("Upside Down", monitorUpsideDown, "setting-05") : null,
+        monitorIgnoreTLS ? formatSection("Ignore TLS", monitorIgnoreTLS, "setting-05") : null,
 
-        monitorDetails
-          ? formatSection("Details", monitorDetails, "setting-04")
-          : null,
+        monitorDetails ? formatSection("Details", monitorDetails, "setting-04") : null,
       ].filter(Boolean); // Remove null values to avoid adding unnecessary sections
 
       // Join the formatted sections with newlines to create a complete text block
@@ -1047,8 +840,7 @@ class Slack extends NotificationProvider {
         const validURL = new URL(address);
 
         // Extract the port directly from the monitor data if it's a valid port
-        const urlPort =
-          monitor.port || (validURL.protocol === "https:" ? 443 : 80);
+        const urlPort = monitor.port || (validURL.protocol === "https:" ? 443 : 80);
 
         // Log the extracted port for debugging purposes
         completeLogDebug("Extracted URL port", { urlPort, validURL });
@@ -1056,10 +848,9 @@ class Slack extends NotificationProvider {
         // Define a set of ports that are considered reserved and should not be included
         // Well-known ports (0 - 1023) plus a few commonly used ports
         const excludedPorts = new Set([
-          0, 1, 5, 7, 9, 11, 13, 17, 19, 20, 21, 22, 23, 25, 53, 67, 68, 69, 70,
-          79, 88, 110, 119, 123, 137, 138, 139, 143, 161, 162, 194, 445, 465,
-          514, 540, 543, 544, 546, 547, 563, 587, 593, 631, 636, 853, 993, 995,
-          1080, 1433, 1434, 1521, 1522, 1723, 3306, 3389, 5432, 5900, 11211,
+          0, 1, 5, 7, 9, 11, 13, 17, 19, 20, 21, 22, 23, 25, 53, 67, 68, 69, 70, 79, 88, 110, 119, 123, 137, 138, 139,
+          143, 161, 162, 194, 445, 465, 514, 540, 543, 544, 546, 547, 563, 587, 593, 631, 636, 853, 993, 995, 1080,
+          1433, 1434, 1521, 1522, 1723, 3306, 3389, 5432, 5900, 11211,
         ]);
 
         // Check if the port is in the excluded list (e.g., commonly reserved ports)
@@ -1135,8 +926,7 @@ class Slack extends NotificationProvider {
       });
 
       // Use the 'message' as the fallback monitor name if the 'name' property is missing
-      const fallbackMessage =
-        monitor && statusMessage ? statusMessage : message || "Unknown Message";
+      const fallbackMessage = monitor && statusMessage ? statusMessage : message || "Unknown Message";
 
       // Default status is 'REPORT' (assuming 6 represents 'REPORT')
       let fallbackMonitor = "Unknown Monitor";
@@ -1205,8 +995,7 @@ class Slack extends NotificationProvider {
       case 5:
         // SLACK NOTIFICATION TEST: Triggered manually to test the Slack integration
         statusIcon = "🔵";
-        statusMessage =
-          "- This notification has been manually triggered to test the Slack notification system.";
+        statusMessage = "- This notification has been manually triggered to test the Slack notification system.";
         colorBased = "#2196F3";
         break;
       case 6:
@@ -1247,13 +1036,7 @@ class Slack extends NotificationProvider {
     if (heartbeat && notification.slackrichmessage) {
       try {
         // Construct the rich message blocks with additional monitor and heartbeat information
-        const blocks = this.buildBlocks(
-          baseURL,
-          monitor,
-          heartbeat,
-          title,
-          message,
-        );
+        const blocks = this.buildBlocks(baseURL, monitor, heartbeat, title, message);
         data.attachments.push({
           color: colorBased, // Color based on monitor status
           blocks, // Attach rich message blocks
@@ -1303,29 +1086,20 @@ class Slack extends NotificationProvider {
 
       // Check if migration is required
       if (!currentPrimaryBaseURL) {
-        completeLogInfo(
-          "No primary base URL is set. Proceeding to migrate the deprecated URL.",
-          { url },
-        );
+        completeLogInfo("No primary base URL is set. Proceeding to migrate the deprecated URL.", { url });
 
         // Attempt to set the deprecated URL as the new primary base URL
         await setSettings("general", { primaryBaseURL: url });
 
         // Log successful migration
-        completeLogInfo(
-          "Successfully migrated deprecated URL to primary base URL",
-          {
-            newPrimaryBaseURL: url,
-          },
-        );
+        completeLogInfo("Successfully migrated deprecated URL to primary base URL", {
+          newPrimaryBaseURL: url,
+        });
       } else {
         // Log that no migration is required
-        completeLogInfo(
-          "Primary base URL is already configured. No migration needed.",
-          {
-            currentPrimaryBaseURL,
-          },
-        );
+        completeLogInfo("Primary base URL is already configured. No migration needed.", {
+          currentPrimaryBaseURL,
+        });
       }
     } catch (error) {
       // Log and rethrow any errors encountered during the process
@@ -1378,13 +1152,7 @@ class Slack extends NotificationProvider {
       completeLogDebug("Retrieved base URL", { baseURL });
 
       // Construct the payload for the Slack notification
-      const data = this.createSlackData(
-        notification,
-        message,
-        monitor,
-        heartbeat,
-        baseURL,
-      );
+      const data = this.createSlackData(notification, message, monitor, heartbeat, baseURL);
       completeLogDebug("Slack notification data constructed", { data });
 
       // Process deprecated Slack button URL if specified

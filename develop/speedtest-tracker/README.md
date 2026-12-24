@@ -8,6 +8,13 @@ Speedtest Tracker is a tool for tracking your internet speed and displaying the
 data on a custom dashboard. This guide explains how to use custom PHP widgets
 with Speedtest Tracker within a Docker environment.
 
+> [!WARNING]
+>
+> The custom widgets and the metrics dashboard are outdated and not tested with
+> the current version of Speedtest Tracker. A custom file replaces the original
+> file in the container, so it can cause errors after an update. Compare it with
+> the original file of your version before you use it.
+
 ## Using Custom PHP Widgets
 
 To integrate your custom PHP widgets into **Speedtest Tracker**, you'll need to
