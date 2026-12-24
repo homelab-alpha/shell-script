@@ -271,7 +271,8 @@ JSON is used for Renovate configuration and linter configurations such as
 ### Shell Scripts
 
 Shell scripts are used both inside GitHub Actions workflows and as repository
-tooling (for example, `init.sh`). The same conventions apply in both contexts.
+tooling (for example, `.github/scripts/lint.sh`). The same conventions apply in
+both contexts.
 
 - Use `set -Eeuo pipefail` at the top of every script or script block to ensure
   strict error handling.
@@ -287,10 +288,10 @@ tooling (for example, `init.sh`). The same conventions apply in both contexts.
   annotations.
 - Use `::group::` and `::endgroup::` to group related log output in workflow
   runs.
-- **Portability**: scripts intended to run on contributor machines (such as
-  `init.sh`) must work on both Linux (GNU userland) and macOS (BSD userland).
-  Detect the environment where necessary — for example, GNU `sed` accepts
-  `sed -i 'expr'` while BSD `sed` requires `sed -i '' 'expr'`.
+- **Portability**: scripts intended to run on contributor machines must work on
+  both Linux (GNU userland) and macOS (BSD userland). Detect the environment
+  where necessary — for example, GNU `sed` accepts `sed -i 'expr'` while BSD
+  `sed` requires `sed -i '' 'expr'`.
 - Do not rely on features that require Bash 4+ (for example, `mapfile`,
   associative arrays) in contributor-facing scripts, because macOS still ships
   Bash 3.2 by default. Workflows running on Ubuntu runners may use Bash 4+

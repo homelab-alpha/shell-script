@@ -48,6 +48,14 @@ by modifying your
 
    This will apply the changes and mount your custom widgets into the container.
 
+## Metrics Dashboard
+
+The folder `metrics-dashboard-v2/` holds a custom version of the Livewire view
+of the metrics dashboard
+(`resources/views/livewire/metrics-dashboard.blade.php`), with screenshots of
+the result in `screenshots/`. The volume mappings above do not include this
+view.
+
 <br />
 
 > [!Note]
