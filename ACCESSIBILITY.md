@@ -21,9 +21,9 @@ This is a goal, not a claim of verified conformance.
 - A skip link to the page content.
 - A reading menu to change the font (including Atkinson Hyperlegible and
   OpenDyslexic), text size, spacing, column width, and motion.
-- Development tests with axe-core and Lighthouse. These tests are run manually
-  and are not part of CI. On November 27, 2026, axe-core found no violations on
-  the tested pages in English and Dutch.
+- Development tests with axe-core and Lighthouse. The axe-core check runs in CI
+  in the Build & Deploy workflow; Lighthouse is run manually. On November 27,
+  2026, axe-core found no violations on the tested pages in English and Dutch.
 
 ### Kairos card (`kairos`)
 

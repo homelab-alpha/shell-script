@@ -83,7 +83,7 @@ More documentation is on the
 | `audio_converter.sh`                  | Converts m4a, mp3, and wma files to MP3 (128k, 44.1 kHz, stereo).                                                      |
 | `check_pi_throttling.sh`              | Checks the throttling status of a Raspberry Pi with `vcgencmd`.                                                        |
 | `check_system_info.sh`                | Shows uptime, hardware information, temperature, and `systemctl` status.                                               |
-| `clearcache.sh`                       | Drops clean caches and reclaimable slab objects such as dentries and inodes.                                           |
+| `clearcache.sh`                       | Writes the file system buffers to disk (`sync`) and drops the clean page cache.                                        |
 | `cronjob_template.sh`                 | Cronjob template that pings a monitoring server for a health check.                                                    |
 | `github_pr_inspector.sh`              | Interactive menu that builds `.patch` and `.diff` links for GitHub pull requests.                                      |
 | `gnome_keybindings_backup_restore.sh` | Backs up and restores GNOME keybindings.                                                                               |
@@ -93,7 +93,7 @@ More documentation is on the
 | `install_latest_hugo.sh`              | Downloads and installs the latest Hugo release.                                                                        |
 | `install_latest_jetbrains_mono.sh`    | Installs the latest JetBrains Mono font in the system-wide fonts directory.                                            |
 | `install_latest_protoc.sh`            | Installs the latest protoc (Protocol Buffers) to `/usr/local/protoc`.                                                  |
-| `maintain_git_repo.sh`                | Automates the maintenance of a Git repository.                                                                         |
+| `maintain_git_repo.sh`                | Replaces the history of `main` with one new commit and force-pushes it, after you confirm.                             |
 | `new_docker_compose_file.sh`          | Creates a Docker Compose environment (directories, compose files, and database and app configuration) from user input. |
 | `new_docker_project.sh`               | Creates a Docker container directory structure and configuration files from user input.                                |
 | `ssh_keygen_script.sh`                | Generates and converts SSH key pairs.                                                                                  |
@@ -104,18 +104,18 @@ More documentation is on the
 
 ### Functions
 
-| File                     | Function                       | Purpose                                                                           |
-| :----------------------- | :----------------------------- | :-------------------------------------------------------------------------------- |
-| `cpg.sh`                 | `cpg`                          | Copies a file or directory, recursively when needed.                              |
-| `dns_check.sh`           | `dns-checker`                  | Checks network connectivity and DNS server availability.                          |
-| `encrypt_and_decrypt.sh` | `file-encrypt`, `file-decrypt` | Encrypts and decrypts files or directories with AES-256 through OpenSSL.          |
-| `ex.sh`                  | `ex`                           | Extracts archives (tar, zip, gzip, bzip2, rar, and more) by detecting the format. |
-| `health_check.sh`        | `health-check`                 | Checks the availability of a URL over HTTP and HTTPS.                             |
-| `mkdirg.sh`              | `mkdirg`                       | Creates a directory and enters it.                                                |
-| `mvg.sh`                 | `mvg`                          | Moves a file or directory and enters the destination.                             |
-| `targzip.sh`             | `targzip`                      | Creates a gzip-compressed tar archive.                                            |
-| `tarzip.sh`              | `tarzip`                       | Creates a zip archive of a folder.                                                |
-| `up.sh`                  | `up`                           | Moves up a number of directory levels.                                            |
+| File                     | Function                       | Purpose                                                                               |
+| :----------------------- | :----------------------------- | :------------------------------------------------------------------------------------ |
+| `cpg.sh`                 | `cpg`                          | Copies a file, or copies a directory and enters the copy.                             |
+| `dns_check.sh`           | `dns-checker`                  | Checks network connectivity and DNS server availability.                              |
+| `encrypt_and_decrypt.sh` | `file-encrypt`, `file-decrypt` | Encrypts and decrypts a file with AES-256 through OpenSSL. Archive a directory first. |
+| `ex.sh`                  | `ex`                           | Extracts archives (tar, zip, gzip, bzip2, rar, and more) by detecting the format.     |
+| `health_check.sh`        | `health-check`                 | Checks the availability of a URL over HTTP and HTTPS.                                 |
+| `mkdirg.sh`              | `mkdirg`                       | Creates a directory and enters it.                                                    |
+| `mvg.sh`                 | `mvg`                          | Moves a file and enters the destination, or moves a directory and enters it.          |
+| `targzip.sh`             | `targzip`                      | Creates a gzip-compressed tar archive.                                                |
+| `tarzip.sh`              | `tarzip`                       | Creates an encrypted zip archive (`.tar.zip`) of a directory.                         |
+| `up.sh`                  | `up`                           | Moves up a number of directory levels.                                                |
 
 ## Project Status
 
@@ -217,7 +217,8 @@ shell-script/
 │   │   ├── .powershell-psscriptanalyzer.psd1   # PowerShell static analysis rules
 │   │   ├── .textlintrc                         # Text/grammar linting configuration
 │   │   ├── .yaml-lint.yml                      # YAML linting rules
-│   │   └── actionlint.yml                      # GitHub Actions workflow linting rules
+│   │   ├── actionlint.yml                      # GitHub Actions workflow linting rules
+│   │   └── zizmor.yml                          # GitHub Actions workflow security rules
 │   ├── policies/                               # Internal policies and documentation
 │   │   ├── ai_contribution_policy.md           # AI contribution policy (ENG-AI-001)
 │   │   ├── github_actions.md                   # Workflow standards (ENG-CI-001)
@@ -244,6 +245,7 @@ shell-script/
 │   │   ├── issues.yml                          # Issue automation
 │   │   ├── lint_pull_request.yml               # npm linting for pull requests
 │   │   ├── lint_repository.yml                 # Super Linter
+│   │   ├── manage_workflows.yml                # Switches the other workflows on or off
 │   │   ├── merge_conflicts.yml                 # Merge conflict detection
 │   │   ├── milestone_manager.yml               # Milestone automation
 │   │   ├── pull_request.yml                    # Pull request automation
@@ -262,21 +264,21 @@ shell-script/
 │   ├── speedtest-tracker/                      # Custom PHP widgets and dashboard for Speedtest Tracker (15 files)
 │   └── uptime-kuma/                            # Custom Slack notification provider for Uptime Kuma (2 files)
 ├── functions/                                  # Shell functions to source in your shell
-│   ├── cpg.sh                                  # Copies a file or directory, recursively when needed.
+│   ├── cpg.sh                                  # Copies a file, or copies a directory and enters the copy.
 │   ├── dns_check.sh                            # Checks network connectivity and DNS server availability.
-│   ├── encrypt_and_decrypt.sh                  # Encrypts and decrypts files or directories with AES-256 through OpenSSL.
+│   ├── encrypt_and_decrypt.sh                  # Encrypts and decrypts a file with AES-256 through OpenSSL.
 │   ├── ex.sh                                   # Extracts archives (tar, zip, gzip, bzip2, rar, and more) by detecting the format.
 │   ├── health_check.sh                         # Checks the availability of a URL over HTTP and HTTPS.
 │   ├── mkdirg.sh                               # Creates a directory and enters it.
-│   ├── mvg.sh                                  # Moves a file or directory and enters the destination.
+│   ├── mvg.sh                                  # Moves a file and enters the destination, or moves a directory and enters it.
 │   ├── targzip.sh                              # Creates a gzip-compressed tar archive.
-│   ├── tarzip.sh                               # Creates a zip archive of a folder.
+│   ├── tarzip.sh                               # Creates an encrypted zip archive (`.tar.zip`) of a directory.
 │   └── up.sh                                   # Moves up a number of directory levels.
 ├── scripts/                                    # Utility and automation shell scripts
 │   ├── audio_converter.sh                      # Converts m4a, mp3, and wma files to MP3
 │   ├── check_pi_throttling.sh                  # Checks the throttling status of a Raspberry Pi with `vcgencmd`
 │   ├── check_system_info.sh                    # Shows uptime, hardware information, temperature, and `systemctl` status
-│   ├── clearcache.sh                           # Drops clean caches and reclaimable slab objects such as dentries and inodes
+│   ├── clearcache.sh                           # Writes the file system buffers to disk and drops the clean page cache
 │   ├── cronjob_template.sh                     # Cronjob template that pings a monitoring server for a health check
 │   ├── github_pr_inspector.sh                  # Interactive menu that builds `.patch` and `.diff` links for GitHub pull requests
 │   ├── gnome_keybindings_backup_restore.sh     # Backs up and restores GNOME keybindings
@@ -286,7 +288,7 @@ shell-script/
 │   ├── install_latest_hugo.sh                  # Downloads and installs the latest Hugo release
 │   ├── install_latest_jetbrains_mono.sh        # Installs the latest JetBrains Mono font in the system-wide fonts directory
 │   ├── install_latest_protoc.sh                # Installs the latest protoc
-│   ├── maintain_git_repo.sh                    # Automates the maintenance of a Git repository
+│   ├── maintain_git_repo.sh                    # Replaces the history of `main` with one new commit and force-pushes it
 │   ├── new_docker_compose_file.sh              # Creates a Docker Compose environment
 │   ├── new_docker_project.sh                   # Creates a Docker container directory structure and configuration files from user input
 │   ├── ssh_keygen_script.sh                    # Generates and converts SSH key pairs
@@ -338,6 +340,7 @@ on push, pull request, and scheduled triggers.
 | `issues.yml`                         | Issue events, manual         | Automates issue labeling and triage                           |
 | `lint_pull_request.yml`              | PR, manual                   | Runs `npm run lint` on the changed files                      |
 | `lint_repository.yml`                | Push to `main`, manual       | Runs Super Linter across the codebase                         |
+| `manage_workflows.yml`               | Manual                       | Switches the other workflows on or off, one checkbox each     |
 | `merge_conflicts.yml`                | Push, PR                     | Detects merge conflicts in open pull requests                 |
 | `milestone_manager.yml`              | Manual                       | Automates milestone creation and lifecycle                    |
 | `pull_request.yml`                   | PR events, reviews, manual   | Pull request automation and validation                        |
@@ -377,27 +380,26 @@ uses Prettier, textlint, and a merge conflict marker check with the
 configuration files below. Pushes to `main` run
 [Super Linter](https://github.com/super-linter/super-linter), configured through
 `.github/super_linter.env`. The following linters are enabled: Bash, Bash Exec,
-Checkov, ENV, GitHub Actions (actionlint), Gitleaks, Git merge conflict markers,
-JSON (Prettier), Markdown (Prettier), Natural Language (textlint), Pre-commit,
-Renovate, and YAML (Prettier).
+Checkov, ENV, GitHub Actions (actionlint and zizmor), Gitleaks, Git merge
+conflict markers, JSON (Prettier), Markdown (Prettier), Natural Language
+(textlint), Pre-commit, Renovate, and YAML (Prettier).
 
 Super Linter reads its configuration files from `.github/linters/`: the rules
-for Checkov, Gitleaks, textlint, actionlint, and PowerShell. The same folder
-holds the rules for markdownlint and yamllint, which only the local pre-commit
-hooks use.
+for Checkov, Gitleaks, textlint, actionlint, zizmor, and PowerShell. The same
+folder holds the rules for markdownlint and yamllint, which only the local
+pre-commit hooks use.
 
 ### Dependency Management
 
 Dependency updates are managed by [Renovate](https://github.com/apps/renovate).
 The configuration in `.github/renovate.json` pins GitHub Actions to commit SHAs
 and npm packages to exact versions, pins container images and pre-commit hooks
-to digests or commit SHAs, opens a pull request for the newest release at once
-but waits until it is 3 days old before it can be merged, and prioritizes
-security updates. Renovate groups updates by kind, and all non-major npm updates
-arrive in one pull request, as do all non-major Docker Compose image updates.
-Nothing is automerged; a maintainer reviews every update. Pull Request
-Automation does not put the pull requests of Renovate back to draft. Renovate
-also keeps a dependency dashboard issue.
+to digests or commit SHAs, opens a pull request for the newest release that is
+at least 3 days old, and prioritizes security updates. Renovate groups updates
+by kind, and all non-major npm updates arrive in one pull request, as do all
+non-major Docker Compose image updates. Nothing is automerged; a maintainer
+reviews every update. Pull Request Automation does not put the pull requests of
+Renovate back to draft. Renovate also keeps a dependency dashboard issue.
 
 ## Policies and Standards
 
