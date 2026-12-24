@@ -2,8 +2,8 @@
 
 # Filename: encrypt_and_decrypt.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-26T11:59:48+02:00
-# Version: 1.0
+# Date: 2026-12-24T08:30:00+01:00
+# Version: 1.1
 
 # Description: This script provides functions to encrypt and decrypt a file
 # with OpenSSL: AES-256 in CTR mode, with a key derived from a passphrase
@@ -14,7 +14,7 @@
 # Usage: file-encrypt <input_file>
 function file-encrypt() {
     if [ -z "$1" ]; then
-        echo "Usage: file-encrypt <input_file_or_directory>"
+        echo "Usage: file-encrypt <input_file>"
         return 1
     fi
 
@@ -37,7 +37,8 @@ function file-encrypt() {
 }
 
 # Function: file-decrypt
-# Decrypts a file that file-encrypt created, to the name without .aes256.
+# Decrypts a file that file-encrypt created, to the name without .aes256. Only
+# the owner can read the decrypted file.
 # Usage: file-decrypt <input_file>
 
 function file-decrypt() {
@@ -54,11 +55,12 @@ function file-decrypt() {
         return 1
     fi
 
-    openssl enc -aes-256-ctr -pbkdf2 -d -salt -in "$input" -out "$output"
+    # The umask keeps the file private while OpenSSL writes it
+    (umask 077 && openssl enc -aes-256-ctr -pbkdf2 -d -salt -in "$input" -out "$output")
     if openssl_exit_code=$? && [ $openssl_exit_code -eq 0 ]; then
         echo ""
         echo "${input} has been successfully decrypted as ${output}."
-        chmod 644 "$output"
+        chmod 600 "$output"
     else
         echo "Decryption failed."
     fi

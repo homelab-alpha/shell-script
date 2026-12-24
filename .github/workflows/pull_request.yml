@@ -2,7 +2,7 @@
 name: 🤖 Pull Request Automation
 
 # Automation for pull requests to main: it puts a pull request back to draft when it is opened,
-# reopened, or needs changes (but not a new pull request of Renovate, which can automerge), sets up
+# reopened, or needs changes (but not a new pull request of Renovate, which is ready for review), sets up
 # a new pull request (welcome message and labels), validates that the title is a conventional commit,
 # labels changes requested and external review feedback, marks a pull request ready for review, moves
 # it to the backlog, closes it and deletes its branch when it gets the label wontfix, and cleans up

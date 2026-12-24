@@ -1,7 +1,7 @@
 # GitHub Actions
 
 - **Policy ID:** ENG-CI-001
-- **Version:** 1.7.0
+- **Version:** 1.7.1
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -206,8 +206,9 @@ its sender type: do not add `github.event.sender.type` or `github.actor`
 conditions to `if`. A workflow that must treat bot content differently (for
 example, a changelog that leaves out the pull requests of a bot) does this in
 its own steps, not by skipping the run. For example, `pull_request.yml` puts a
-new pull request back to draft, except one of `renovate[bot]` (a draft cannot
-automerge); the condition is on that step only, and the other steps still run.
+new pull request back to draft, except one of `renovate[bot]` (it is ready for a
+maintainer to review); the condition is on that step only, and the other steps
+still run.
 
 ### First Push of a New Repository
 
@@ -838,7 +839,7 @@ permissions: {}
 
 concurrency:
   group: stale-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   cleanup:
@@ -1041,6 +1042,7 @@ Use this checklist when authoring or reviewing a workflow:
 | 1.5.0   | 2026-11-05 | Homelab-Alpha | Request the maintainer as reviewer, and verify the Hugo and Dart Sass downloads.                        |
 | 1.6.0   | 2026-11-13 | Homelab-Alpha | Require `permissions: {}` with commented job permissions, and input checks before arithmetic.           |
 | 1.7.0   | 2026-11-13 | Homelab-Alpha | Add the signing emoji to the emoji reference, in line with `logs.md`.                                   |
+| 1.7.1   | 2026-12-24 | Homelab-Alpha | Correct the text about Renovate, and do not cancel a run in the reference workflow.                     |
 
 ## 🏁 Final Statement
 
