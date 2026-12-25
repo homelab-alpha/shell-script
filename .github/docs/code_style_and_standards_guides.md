@@ -309,7 +309,7 @@ both contexts.
   `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`). Tags
   such as `@v7` are not allowed.
 - Every workflow must include a **concurrency** block to prevent duplicate runs.
-- Workflows should include a **job summary** step using `$GITHUB_STEP_SUMMARY`.
+- Every job must include a **job summary** step using `$GITHUB_STEP_SUMMARY`.
 - Do not skip bot-triggered runs: workflows run for bots in the same way as for
   people.
 
@@ -348,22 +348,22 @@ The following linters are currently active (configured in
 | Git merge conflict markers | Unresolved merge conflict detection      |
 | JSON (Prettier)            | JSON formatting                          |
 | Markdown (Prettier)        | Markdown formatting                      |
-| Natural Language           | Terminology and grammar checking         |
+| Natural Language           | Terminology checking (textlint)          |
 | Pre-commit                 | Pre-commit hook configuration validation |
 | Renovate                   | Dependency configuration validation      |
 | YAML (Prettier)            | YAML formatting                          |
 
 Linting configuration files are stored in `.github/linters/`:
 
-| File                 | Purpose                                                    |
-| :------------------- | :--------------------------------------------------------- |
-| `.checkov.yaml`      | Checkov skip rules                                         |
-| `.gitleaks.toml`     | Gitleaks configuration                                     |
-| `.markdown-lint.yml` | Markdown linting rules (pre-commit hook)                   |
-| `.textlintrc`        | Natural language terminology rules                         |
-| `.yaml-lint.yml`     | YAML linting rules (pre-commit hook)                       |
-| `actionlint.yml`     | Ignored shellcheck messages in workflow files (actionlint) |
-| `zizmor.yml`         | Reviewed exceptions of zizmor in workflow files            |
+| File                 | Purpose                                                         |
+| :------------------- | :-------------------------------------------------------------- |
+| `.checkov.yaml`      | Checkov skip rules                                              |
+| `.gitleaks.toml`     | Gitleaks configuration                                          |
+| `.markdown-lint.yml` | Markdown linting rules (pre-commit hook)                        |
+| `.textlintrc`        | Natural language terminology rules                              |
+| `.yaml-lint.yml`     | YAML linting rules (pre-commit hook)                            |
+| `actionlint.yml`     | Extra runner label and ignored shellcheck messages (actionlint) |
+| `zizmor.yml`         | Reviewed exceptions of zizmor in workflow files                 |
 
 > [!TIP]
 >
@@ -492,10 +492,11 @@ bot. All entries of one run go in one commit.
 
 **Release notes:** the Release Manager workflow writes the section of a release
 and the notes of the GitHub release from the text under `[Unreleased]`. When
-that text has no entries, it lists the pull requests that were merged since the
-last tag, one entry per pull request. The title of the pull request is the text,
-so write it as a conventional commit (`feat(app): add export`). An entry has the
-same format as an entry of `CHANGELOG.md`:
+that text has no entries, it lists the merged pull requests, one entry per pull
+request: for a release since the last release, and for a prerelease since the
+last tag. The title of the pull request is the text, so write it as a
+conventional commit (`feat(app): add export`). An entry has the same format as
+an entry of `CHANGELOG.md`:
 `- feat(app): add export [1a2b3c4](commit link) by [@anna](profile link)`. The
 type decides the category:
 

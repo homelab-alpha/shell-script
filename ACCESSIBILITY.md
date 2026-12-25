@@ -22,19 +22,22 @@ This is a goal, not a claim of verified conformance.
 - A reading menu to change the font (including Atkinson Hyperlegible and
   OpenDyslexic), text size, spacing, column width, and motion.
 - Tools (calculators, text tools, and security tools) built from native form
-  controls with labels, work with the keyboard (Escape clears an input),
-  announce their results to screen readers, and mark errors in text, not only in
-  color. On/off options are buttons with `aria-pressed` and a check mark, so
+  controls with labels, work with the keyboard, announce their results to screen
+  readers, and mark errors in text, not only in color. In the crontab
+  calculator, the IP calculator, and the case converter, Escape clears the
+  input. On/off options are buttons with `aria-pressed` and a check mark, so
   their state does not rely on color. The chmod calculator also works in the
   e-reader version, without a script.
 - A header that fits in 320 px: on every page outside the docs, Docs, Tools, and
   Links are in one menu (☰), which opens with the keyboard and closes with
   Escape.
 - Development tests with axe-core and Lighthouse. The axe-core check runs in CI
-  in the Build & Deploy workflow; Lighthouse is run manually. On December 8,
-  2026, axe-core found no violations on the tested pages, including `/tools/`
-  and the three tool pages, in light and dark mode on desktop and smartphone,
-  and Lighthouse scored 100 for accessibility on all of them.
+  in the Build & Deploy workflow and covers `/tools/` and all twelve tool pages;
+  a page with a violation is not deployed. Lighthouse is run manually.
+- On December 8, 2026, axe-core found no violations on the pages tested at that
+  time, including `/tools/` and the crontab, chmod, and IP calculators, in light
+  and dark mode on desktop and smartphone. Lighthouse scored 100 for
+  accessibility on all of them.
 
 ### Kairos card (`kairos`)
 

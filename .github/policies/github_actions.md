@@ -1,7 +1,7 @@
 # GitHub Actions
 
 - **Policy ID:** ENG-CI-001
-- **Version:** 1.7.1
+- **Version:** 1.8.1
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -248,6 +248,7 @@ dependencies.
 | `jq`               | Reading and building JSON, preinstalled on the runner.         |
 | `yq`               | Converting YAML to JSON, preinstalled on the runner.           |
 | `npm`              | Repository dev tooling from `package.json` (see Restrictions). |
+| `docker compose`   | Checking Compose files only (see Restrictions).                |
 
 ### Approved External Actions
 
@@ -279,6 +280,9 @@ that cannot be replicated with the permitted tools above:
   scripts off (`--ignore-scripts`, or `ignore-scripts=true` in `.npmrc`), then
   run the package scripts or `npm audit`. Set up Node.js with
   `actions/setup-node` and `node-version-file: package.json`.
+- **`docker compose` is allowed only to check Compose files**, with
+  `docker compose config` and `docker compose version`. A workflow **must not**
+  start containers, or pull or build images with it.
 - **No `npx`, `npm install`, global installs, or other package managers** in
   workflow steps unless the package is part of an approved action's internal
   toolchain.
@@ -333,13 +337,18 @@ authenticate PUT requests, GitHub automatically signs the resulting commit and
 marks it as **Verified**. No local Git configuration, GPG keys, or SSH keys are
 required.
 
-This is the method used by all existing workflows in this repository.
+Most workflows in this repository use this method. `release_manager.yml` and
+`copyright_year.yml` commit several files at once through
+[GraphQL](#multi-file-commits-via-graphql). `init_repository.yml` and the first
+commit of the `badges` branch in `badges.yml` use the Git Data API. GitHub signs
+those commits too.
 
 ### Automated Commits via Contents API
 
-Workflows that create or update files (e.g., `CONTRIBUTORS.md`, `CHANGELOG.md`,
-`ROADMAP.md`) **must** use the GitHub Contents API **PUT** method. Commits
-created through PUT requests with `GITHUB_TOKEN` are automatically verified.
+Workflows that create or update one file (e.g., `CONTRIBUTORS.md`,
+`CHANGELOG.md`, `ROADMAP.md`) **must** use the GitHub Contents API **PUT**
+method. Commits created through PUT requests with `GITHUB_TOKEN` are
+automatically verified.
 
 **Compliant pattern:**
 
@@ -535,7 +544,9 @@ Requirements:
 
 - The branch must already exist. The mutation cannot create a merge commit.
 
-The reference implementation is `.github/workflows/release_manager.yml`.
+The reference implementation is `.github/workflows/copyright_year.yml`.
+`.github/workflows/release_manager.yml` uses the same mutation, but does not
+compare the trees.
 
 `.github/workflows/init_repository.yml` is a deliberate exception. It makes a
 commit without a parent, which `createCommitOnBranch` cannot do. It creates the
@@ -1006,7 +1017,7 @@ Use this checklist when authoring or reviewing a workflow:
 ### Tooling
 
 - [ ] Only approved tools are used (`gh`, GitHub API, `bash`, `python3`, `jq`,
-      `yq`).
+      `yq`, `npm`, and `docker compose config`).
 - [ ] All external actions are from the approved list.
 - [ ] All external actions are pinned to a full commit SHA with a version
       comment.
@@ -1043,6 +1054,8 @@ Use this checklist when authoring or reviewing a workflow:
 | 1.6.0   | 2026-11-13 | Homelab-Alpha | Require `permissions: {}` with commented job permissions, and input checks before arithmetic.           |
 | 1.7.0   | 2026-11-13 | Homelab-Alpha | Add the signing emoji to the emoji reference, in line with `logs.md`.                                   |
 | 1.7.1   | 2026-12-24 | Homelab-Alpha | Correct the text about Renovate, and do not cancel a run in the reference workflow.                     |
+| 1.8.0   | 2026-12-25 | Homelab-Alpha | Allow `docker compose config`, and correct the commit methods and the reference for multi-file commits. |
+| 1.8.1   | 2026-12-25 | Homelab-Alpha | Name `badges.yml` as a user of the Git Data API.                                                        |
 
 ## 🏁 Final Statement
 
