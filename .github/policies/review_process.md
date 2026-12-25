@@ -1,7 +1,7 @@
 # Review Process
 
 - **Policy ID:** ENG-REVIEW-001
-- **Version:** 1.1.0
+- **Version:** 1.2.0
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -54,8 +54,10 @@ transparent, and respectful of everyone's time.
 - Feedback must be **constructive, specific, and respectful**. Reference the
   relevant guideline or standard when requesting a change.
 - Contributors are expected to **respond to review comments** in a timely
-  manner. Pull requests with no activity for **14 days** after a review request
-  may be closed and can be reopened when ready.
+  manner. The stale workflow (`stale_issues_and_pull_requests.yml`) labels a
+  pull request without activity for **25 days** as `stale` and closes it **3
+  days** later. It can be reopened when ready. The workflow lists the labels and
+  assignees that are exempt.
 - All merged contributions must meet the standards described in
   [code_style_and_standards_guides.md](../docs/code_style_and_standards_guides.md)
   and [CONTRIBUTING.md](../../CONTRIBUTING.md).
@@ -89,14 +91,14 @@ automated checks. The full Super Linter (`lint_repository.yml`) runs on `main`
 after the merge and adds actionlint, zizmor, Gitleaks, Checkov, and the other
 linters:
 
-| Check               | Workflow                | Purpose                                                                                              |
-| :------------------ | :---------------------- | :--------------------------------------------------------------------------------------------------- |
-| Linting             | `lint_pull_request.yml` | Runs `npm run lint` on the changed files: Prettier, textlint terminology, and merge conflict markers |
-| Pull request checks | `pull_request.yml`      | Validates the title and handles the labels and messages                                              |
-| Merge conflicts     | `merge_conflicts.yml`   | Labels a pull request that has a merge conflict                                                      |
-| Dependency review   | `dependency_review.yml` | Reviews the dependency changes of the pull request                                                   |
-| Code scanning       | `codeql.yml`            | CodeQL analysis of the changes                                                                       |
-| Concurrency control | The checks above        | Cancels duplicate lint, dependency review, and merge conflict runs for the same pull request         |
+| Check               | Workflow                | Purpose                                                                                                                                             |
+| :------------------ | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linting             | `lint_pull_request.yml` | Runs `npm run lint` on the changed files: Prettier, textlint terminology, and merge conflict markers                                                |
+| Pull request checks | `pull_request.yml`      | Validates the title and handles the labels and messages                                                                                             |
+| Merge conflicts     | `merge_conflicts.yml`   | Labels a pull request that has a merge conflict; runs on new commits in the pull request and on pushes to `main` or `dev/**`, not when it is opened |
+| Dependency review   | `dependency_review.yml` | Reviews the dependency changes of the pull request                                                                                                  |
+| Code scanning       | `codeql.yml`            | CodeQL analysis of the changes                                                                                                                      |
+| Concurrency control | The checks above        | Cancels duplicate lint, dependency review, and merge conflict runs for the same pull request                                                        |
 
 A workflow that is switched off in the Actions settings does not run, and its
 check does not report. A branch rule must not require a check that is off.
@@ -110,9 +112,9 @@ performed. If a check fails:
 
 > [!NOTE]
 >
-> Super Linter only lints **changed files** by default
-> (`USE_FIND_ALGORITHM=false`). This keeps CI fast while still catching issues
-> in modified code.
+> Super Linter checks **all files** of the repository on every push to `main`.
+> `USE_FIND_ALGORITHM=false` only means that it takes the list of files from
+> Git. The lint of a pull request checks the **changed files** only.
 
 ### 2. Human Review
 
@@ -263,7 +265,8 @@ For the full conflict resolution process, see
 
 ## Revision History
 
-| Version | Date       | Author        | Changes                                            |
-| :------ | :--------- | :------------ | :------------------------------------------------- |
-| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                   |
-| 1.1.0   | 2026-12-25 | Homelab-Alpha | Add the `dev/**` branches to the automated checks. |
+| Version | Date       | Author        | Changes                                                                              |
+| :------ | :--------- | :------------ | :----------------------------------------------------------------------------------- |
+| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                                                     |
+| 1.1.0   | 2026-12-25 | Homelab-Alpha | Add the `dev/**` branches to the automated checks.                                   |
+| 1.2.0   | 2026-12-25 | Homelab-Alpha | Correct the inactivity period, the merge conflict check, and the Super Linter scope. |

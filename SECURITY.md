@@ -79,8 +79,8 @@ A good vulnerability report includes:
 - Once resolved, the advisory will be **publicly disclosed on GitHub**.
 - The advisory will only be visible to repository maintainers and invited
   collaborators until publication.
-- Reporters are **automatically credited** in the published advisory and in the
-  MITRE Credit System.
+- Reporters are **offered credit** in the advisory. GitHub invites them to
+  accept it and shows the credit in the published advisory after they accept.
 
 ## General Security Guidelines
 
@@ -91,7 +91,9 @@ A good vulnerability report includes:
   every push to `main` to detect accidentally committed secrets. False positives
   can be allowlisted in [.gitleaksignore](./.gitleaksignore).
 - **Code Review**: All changes to `main` are reviewed by a maintainer before
-  merging to catch potential security issues early.
+  merging to catch potential security issues early. Two workflows are the
+  exception, when `main` accepts a direct commit: Update Changelog commits only
+  `CHANGELOG.md`, and Update Copyright Year changes only copyright years.
 - **Infrastructure Scanning**: [Checkov](https://www.checkov.io/) scans GitHub
   Actions workflows and configuration files for misconfigurations, and
   [zizmor](https://docs.zizmor.sh/) audits the workflows for security problems.

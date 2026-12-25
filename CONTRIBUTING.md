@@ -307,7 +307,7 @@ quality. The following linters are active:
 - **Git merge conflict markers** — conflict detection
 - **JSON** — JSON formatting (Prettier)
 - **Markdown** — Markdown formatting (Prettier)
-- **Natural Language** — terminology and grammar checking
+- **Natural Language** — terminology checking (textlint)
 - **Pre-commit** — pre-commit hook validation
 - **Renovate** — dependency configuration validation
 - **YAML** — YAML formatting (Prettier)
@@ -320,12 +320,16 @@ automatically. The full Super Linter runs on every push to `main`.
 ### Changelog
 
 The Update Changelog workflow adds an entry to `CHANGELOG.md` under the
-`[Unreleased]` section for every merged pull request. It runs every 8 hours, so
-the entry can appear a few hours after the merge. You do not edit the file for
-it. The entry is made from the title of the pull request:
+`[Unreleased]` section for every merged pull request of a person; pull requests
+of a bot get no entry. It runs every 8 hours, so the entry can appear a few
+hours after the merge. You do not edit the file for it. The entry is made from
+the title of the pull request:
 `- feat(app): add export command [1a2b3c4](commit link) by [@anna](profile link)`.
 The type of the title decides the category: `feat` is `Added`, `fix` is `Fixed`,
-`fix(security)` is `Security`, and every other type is `Changed`.
+`fix(security)` is `Security`, and every other type is `Changed`. Two cases go
+before the type: a breaking change (`!` or a `BREAKING CHANGE:` footer) is
+listed under `Breaking Changes`, and any other pull request from a `hotfix/`
+branch under `Hotfixes`.
 
 Write the title as a conventional commit, from the user's perspective in
 imperative mood: `feat(app): add export command`, not
@@ -362,7 +366,7 @@ for the full changelog conventions.
 
 2. Open a pull request against the `main` branch of the upstream repository.
 3. Fill in the [pull request template](./.github/pull_request_template.md)
-   completely. Do not remove any sections.
+   completely. Remove a section only where the template allows it.
 4. Assign relevant labels if possible.
 5. Wait for a maintainer to acknowledge your pull request — we aim to respond
    within **5 business days**.

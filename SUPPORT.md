@@ -46,8 +46,9 @@ or discussion — your question may already be answered:
 > [!NOTE]
 >
 > Please do not use GitHub Issues for general questions or support requests.
-> Issues are reserved for confirmed bugs and tracked feature requests. Using the
-> correct channel helps maintainers triage work effectively.
+> Issues are reserved for bugs, accessibility barriers, translation issues, and
+> security notifications. Feature requests go to Discussions. Using the correct
+> channel helps maintainers triage work effectively.
 
 ## Reporting Bugs
 

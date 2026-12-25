@@ -1,7 +1,7 @@
 # Security Policy
 
 - **Policy ID:** ENG-SECURITY-001
-- **Version:** 1.0.0
+- **Version:** 1.0.1
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -43,17 +43,18 @@ this project, it is in scope.
 
 ## Receiving a Report
 
-All vulnerability reports must arrive through one of the two private channels
-described in [`SECURITY.md`](../../SECURITY.md):
+All vulnerability reports must arrive in the two steps described in
+[`SECURITY.md`](../../SECURITY.md):
 
-1. A **GitHub Security Advisory** submitted via the repository's
+1. A private **GitHub Security Advisory** with the details, submitted via the
+   repository's
    [Security tab](https://github.com/homelab-alpha/shell-script/security/advisories/new).
-2. A **Security Issue** containing only the advisory URL — no sensitive details
-   in the public issue body.
+2. A public **Security Issue** that notifies the maintainers. It contains only
+   the advisory URL — no sensitive details in the issue body.
 
-Reports sent through public issues, pull requests, or discussions must be closed
-immediately with a pointer to the correct channel. Do not acknowledge any
-vulnerability details in a public thread.
+Vulnerability details sent through public issues, pull requests, or discussions
+must be closed immediately with a pointer to the correct channel. Do not
+acknowledge any vulnerability details in a public thread.
 
 ## Triage
 
@@ -143,6 +144,7 @@ CI configuration, contribution guidelines, or this policy.
 
 ## Revision History
 
-| Version | Date       | Author        | Changes          |
-| :------ | :--------- | :------------ | :--------------- |
-| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release. |
+| Version | Date       | Author        | Changes                                                                |
+| :------ | :--------- | :------------ | :--------------------------------------------------------------------- |
+| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                                       |
+| 1.0.1   | 2026-12-25 | Homelab-Alpha | Clarify that the advisory is private and the Security Issue is public. |

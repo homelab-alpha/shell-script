@@ -3,8 +3,9 @@ name: 🕵️ Manage Stale Issues and Pull Requests
 
 # Marks issues and pull requests as stale, and closes them when there is still no activity, with
 # actions/stale. It runs every day and by hand. A manual run can change the periods (default: issues
-# 11 days until stale and 3 until close, pull requests 25 and 3). The step lists the labels and
-# assignees that are exempt.
+# 11 days until stale and 3 until close, pull requests 25 and 3). Each step lists the labels and
+# assignees that are exempt. The action reads such a list as one line, separated by commas. It also
+# handles issues and pull requests in every run, so each step switches the other kind off with -1.
 
 on:
   schedule:
@@ -101,25 +102,16 @@ jobs:
 
             Thanks for your understanding!
 
-          days-before-stale: "${{ env.DAYS_BEFORE_STALE_ISSUES }}"
-          days-before-close: "${{ env.DAYS_BEFORE_CLOSE_ISSUES }}"
+          days-before-issue-stale: "${{ env.DAYS_BEFORE_STALE_ISSUES }}"
+          days-before-issue-close: "${{ env.DAYS_BEFORE_CLOSE_ISSUES }}"
+          days-before-pr-stale: "-1"
+          days-before-pr-close: "-1"
 
           stale-issue-label: "stale"
 
-          exempt-issue-labels: |
-            bug
-            discussion
-            discussion required
-            documentation
-            P0: critical
-            P1: high
-            P2: moderate
-            cannot reproduce
-            in progress
-            under development
-            security
-            security vulnerability
-            releaseblocker
+          exempt-issue-labels: >-
+            bug, discussion, discussion required, documentation, P0: critical, P1: high, P2: moderate, cannot reproduce,
+            in progress, under development, security, security vulnerability, releaseblocker
 
           exempt-issue-assignees: |
             ${{ github.repository_owner }}
@@ -157,18 +149,15 @@ jobs:
 
           days-before-pr-stale: "${{ env.DAYS_BEFORE_STALE_PRS }}"
           days-before-pr-close: "${{ env.DAYS_BEFORE_CLOSE_PRS }}"
+          days-before-issue-stale: "-1"
+          days-before-issue-close: "-1"
 
           stale-pr-label: "stale"
 
           exempt-pr-assignees: |
             ${{ github.repository_owner }}
 
-          exempt-pr-labels: |
-            in progress
-            under development
-            security
-            security vulnerability
-            releaseblocker
+          exempt-pr-labels: in progress, under development, security, security vulnerability, releaseblocker
 
           operations-per-run: 1000
 

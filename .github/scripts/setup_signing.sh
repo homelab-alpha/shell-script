@@ -49,8 +49,9 @@ Usage: $SCRIPT_NAME [--api|--gpg]
 
 Options:
   --api   Validate that GITHUB_TOKEN / GH_TOKEN is available for API-based
-          signing. Commits via the Contents API and tags via gh release create
-          are automatically verified. No local Git or GPG setup needed.
+          signing. Commits via the Contents API are automatically verified. A
+          tag via gh release create shows the status of the commit it points
+          to. No local Git or GPG setup needed.
           (Default)
 
   --gpg   Import a GPG private key and configure local Git to sign commits
@@ -88,7 +89,8 @@ setup_api_signing() {
   echo "How it works:"
   echo "  - Commits via gh api --method PUT 'repos/\$REPO/contents/...' are"
   echo "    automatically signed by GitHub and marked as Verified."
-  echo "  - Tags via gh release create are automatically annotated and signed."
+  echo "  - Tags via gh release create are lightweight tags. They show the status"
+  echo "    of the commit they point to."
   echo "  - No local git config, GPG keys, or SSH keys required."
 
   echo "::notice title=Signing configured::🔏 API signing validated — token is present"

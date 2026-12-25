@@ -89,9 +89,9 @@ These come from the repository blueprint and are mandatory.
   only what is true, and remove a section only where the template allows it.
 - The Update Changelog workflow (`update_changelog.yml`) adds an entry to
   `CHANGELOG.md` under `[Unreleased]` for every merged pull request, made from
-  its title. It runs every 8 hours, not on every merge. Write the title as a
-  conventional commit (`feat(app): add export command`), and do not add the
-  entry by hand.
+  its title, except those of a bot and the merge of an integration branch. It
+  runs every 8 hours, not on every merge. Write the title as a conventional
+  commit (`feat(app): add export command`), and do not add the entry by hand.
 - Run Update Changelog by hand before every release and every prerelease (alpha,
   beta, rc). For a prerelease from an integration branch, set its input `base`
   to that branch (for example `dev/v1.2.0/new-parser`), so the pull requests
@@ -103,13 +103,13 @@ These come from the repository blueprint and are mandatory.
   after an open prerelease counts from that prerelease and gives the next
   version (`v1.3.0-rc.1`, or `v1.3.0` as a release).
 - The Update Copyright Year workflow (`copyright_year.yml`) sets the copyright
-  year of the owner (NOTICE, LICENSE, README) to the current year on 1 January.
-  Do not update that year by hand.
+  year of the holder in `NOTICE` (NOTICE, LICENSE, and other files with such a
+  line) to the current year on 1 January. Do not update that year by hand.
 - Releases are made with the Release Manager workflow (`release_manager.yml`).
   Never tag or release without the maintainer's request.
 - Workflows follow `.github/policies/github_actions.md`: only `gh`, the GitHub
-  API, Bash, and Python, except the approved actions, npm, and Dart Sass. Every
-  action is pinned to a full commit SHA.
+  API, Bash, Python, `jq`, and `yq`, except the approved actions, npm, and Dart
+  Sass. Every action is pinned to a full commit SHA.
 - Formatting: Prettier. Markdown wraps at 80 columns, YAML at 120, code in
   `*.js`, `*.cjs`, and `*.mjs` at 120.
 - Names: root community files keep their GitHub names (`README.md`). Other files

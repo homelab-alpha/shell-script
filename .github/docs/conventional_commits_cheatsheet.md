@@ -133,8 +133,10 @@ A breaking change can have any type. Mark it in one of two ways, or both:
   footer is then optional.
 - With a `BREAKING CHANGE: <description>` footer.
 
-Always use `!` in the pull request title. The changelog and the release notes
-are made from the title, so a footer alone is not visible there.
+Always use `!` in the pull request title, so the breaking change is visible in
+the entry itself. The changelog and the release notes also read the
+`BREAKING CHANGE:` footer in the description of the pull request: with one of
+the two, the entry goes to **Breaking Changes**, with the footer text below it.
 
 ```git
 feat(api)!: remove the v1 endpoints

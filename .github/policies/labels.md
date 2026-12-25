@@ -1,7 +1,7 @@
 # Labels
 
 - **Policy ID:** ENG-LABEL-001
-- **Version:** 1.0.0
+- **Version:** 1.0.2
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -105,6 +105,8 @@ family. Labels within the same category use the same or very similar hex values.
     `hugo`, `renovate`, `super-linter/super-linter`
   - All other dependency labels that are named after a package or an action (for
     example `actions/checkout`, `vue-router`, and `dotenv`)
+  - The update types that Renovate adds: `pin`, `pinDigest`, `digest`, `bump`,
+    `lockFileMaintenance`, `replacement`, and `rollback`
   - The `scope: *` labels, in a lighter blue (`c5def5`)
 - **Tone:** Consistent blue spectrum. Labels in the same subcategory (e.g., all
   Docker image labels) use the same hex value.
@@ -155,7 +157,7 @@ When defining or updating labels, verify the following:
 
 - Good readability in **GitHub dark mode**.
 - Sufficient contrast between labels shown side by side.
-- No two labels with different semantic meanings share the same hex color.
+- No two labels from different color categories share the same hex color.
 - No excessively light colors (hard to read in dark mode).
 - No pure black or pure white unless absolutely necessary.
 - Maximum **six to eight clear color families** across the full label set.
@@ -177,6 +179,8 @@ To add a new label:
 
 ## Revision History
 
-| Version | Date       | Author        | Changes          |
-| :------ | :--------- | :------------ | :--------------- |
-| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release. |
+| Version | Date       | Author        | Changes                                                       |
+| :------ | :--------- | :------------ | :------------------------------------------------------------ |
+| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                              |
+| 1.0.1   | 2026-12-25 | Homelab-Alpha | Correct the color rule: labels in one category share a color. |
+| 1.0.2   | 2026-12-25 | Homelab-Alpha | Name the update types of Renovate.                            |

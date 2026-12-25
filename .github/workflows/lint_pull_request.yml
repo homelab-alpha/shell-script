@@ -56,6 +56,7 @@ jobs:
           cache: npm
 
       - name: 📦 Install dev tooling
+        id: install
         run: |
           set -Eeuo pipefail
           echo "::group::📦 npm ci (install scripts are off)"
@@ -63,6 +64,7 @@ jobs:
           echo "::endgroup::"
 
       - name: 🔐 Check the dependencies
+        id: audit
         run: |
           set -Eeuo pipefail
           echo "::group::🔐 npm audit"
@@ -91,15 +93,39 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref || 'main' }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -Eeuo pipefail
+
+          # The result of a step, with the emoji of the logs policy.
+          result() {
+            case "$1" in
+              success) echo "✅ Success" ;;
+              failure) echo "❌ Failed" ;;
+              cancelled) echo "⚠️ Cancelled" ;;
+              *) echo "⏭️ Skipped" ;;
+            esac
+          }
+
           {
             echo "## 🧹 npm Linting"
+            echo ""
+            echo "Execution completed at: $(date -u)"
+            echo ""
+            echo "| Step | Result |"
+            echo "| :--- | :----- |"
+            echo "| 📦 Install dev tooling | $(result "$INSTALL_OUTCOME") |"
+            echo "| 🔐 Check the dependencies | $(result "$AUDIT_OUTCOME") |"
+            echo "| 🧹 Run lint | $(result "$LINT_OUTCOME") |"
             echo ""
             echo "- **Status:** ${JOB_STATUS}"
             echo "- **Event:** ${EVENT_NAME}"
             echo "- **Checks:** Prettier, textlint terminology, merge conflict markers"
             echo "- **Not covered:** actionlint, gitleaks, Checkov; Super Linter runs them on \`main\`"
+            echo "- **Workflow Run:** [View Details](${RUN_URL})"
           } >> "$GITHUB_STEP_SUMMARY"
 
           if [ "$JOB_STATUS" = "success" ]; then

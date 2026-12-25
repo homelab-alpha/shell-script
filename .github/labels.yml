@@ -39,6 +39,7 @@
     color: "1f6feb",
     description: "Dependency: GitHub Actions upload-pages-artifact action updates.",
   }
+- { name: "adrienverge/yamllint", color: "1f6feb", description: "Dependency: yamllint YAML linter updates." }
 - {
     name: "AI slop",
     color: "8b949e",
@@ -73,6 +74,7 @@
     color: "8b949e",
     description: "The reported issue could not be reproduced with the provided information.",
   }
+- { name: "bump", color: "1f6feb", description: "Dependency: Raises the version range of a dependency." }
 - {
     name: "ci/cd",
     color: "1f6feb",
@@ -298,6 +300,7 @@
     description: "Does not follow the required issue or pull request template format.",
   }
 - { name: "localized", color: "8250df", description: "Adds or updates translations or locale-specific content." }
+- { name: "lockFileMaintenance", color: "1f6feb", description: "Dependency: Refreshes the lockfile." }
 - {
     name: "lscr.io/linuxserver/socket-proxy",
     color: "1f6feb",
@@ -388,6 +391,11 @@
     color: "f2cc60",
     description: "Contains unresolved merge conflicts that must be fixed before this can be merged.",
   }
+- {
+    name: "pre-commit/pre-commit-hooks",
+    color: "1f6feb",
+    description: "Dependency: pre-commit-hooks collection updates.",
+  }
 - { name: "prettier", color: "1f6feb", description: "Dependency: Prettier code formatter updates." }
 - {
     name: "prettier-plugin-go-template",
@@ -467,8 +475,10 @@
     color: "f2cc60",
     description: "Previously closed; reopened due to new activity or unresolved context.",
   }
+- { name: "replacement", color: "1f6feb", description: "Dependency: Replaces a dependency with another package." }
 - { name: "resolved", color: "2ea44f", description: "Issue has been resolved." }
 - { name: "revert", color: "8b949e", description: "Reverts a previously merged change to restore earlier behavior." }
+- { name: "rollback", color: "1f6feb", description: "Dependency: Rolls a dependency back to an earlier version." }
 - { name: "scope: config", color: "c5def5", description: "Affects configuration files or tooling setup." }
 - { name: "scope: docs", color: "c5def5", description: "Affects the docs directory." }
 - { name: "scope: examples", color: "c5def5", description: "Affects the examples directory." }
@@ -502,6 +512,17 @@
     description: "One or more automated tests are currently failing and must be fixed before merging.",
   }
 - { name: "textlint", color: "1f6feb", description: "Dependency: textlint natural language linter updates." }
+- {
+    name: "textlint-filter-rule-allowlist",
+    color: "1f6feb",
+    description: "Dependency: textlint allowlist filter rule updates.",
+  }
+- {
+    name: "textlint-filter-rule-comments",
+    color: "1f6feb",
+    description: "Dependency: textlint comments filter rule updates.",
+  }
+- { name: "textlint-rule-terminology", color: "1f6feb", description: "Dependency: textlint terminology rule updates." }
 - {
     name: "triage",
     color: "f2cc60",
