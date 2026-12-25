@@ -138,21 +138,18 @@ jobs:
           set -Eeuo pipefail
           echo "::group::✨ Creating GitHub milestone"
 
-          DUE_FIELD=""
+          DUE_ON=""
           if [[ -n "${MILESTONE_DUE}" ]]; then
-            DUE_FIELD="\"due_on\": \"$(date -d "${MILESTONE_DUE}" "+%Y-%m-%dT00:00:00Z")\","
+            # GitHub reads the time in Pacific Time and keeps only the day, so midnight UTC gives the day before.
+            DUE_ON=$(date -d "${MILESTONE_DUE}" "+%Y-%m-%dT12:00:00Z")
           fi
 
-          PAYLOAD=$(printf '{
-            "title": "%s",
-            "description": "%s",
-            %s
-            "state": "open"
-          }' "${MILESTONE_TITLE}" "${MILESTONE_DESC}" "${DUE_FIELD}")
+          # jq escapes quotes and backslashes in the title and the description.
+          PAYLOAD=$(jq -n --arg title "${MILESTONE_TITLE}" --arg description "${MILESTONE_DESC}" --arg due "${DUE_ON}" \
+            '{title: $title, description: $description, state: "open"} + (if $due == "" then {} else {due_on: $due} end)')
 
-          EXISTING_NUMBER=$(gh api "repos/${REPO}/milestones?state=all&per_page=100" \
-            --jq ".[] | select(.title == \"${MILESTONE_TITLE}\") | .number" \
-            2>/dev/null || true)
+          EXISTING_NUMBER=$(gh api "repos/${REPO}/milestones?state=all&per_page=100" 2>/dev/null \
+            | jq -r --arg title "${MILESTONE_TITLE}" '.[] | select(.title == $title) | .number' || true)
 
           if [[ -n "${EXISTING_NUMBER}" ]]; then
             echo "::warning title=Duplicate::⚠️ Milestone '${MILESTONE_TITLE}' already exists (#${EXISTING_NUMBER}). Skipping create."
@@ -270,9 +267,8 @@ jobs:
           set -Eeuo pipefail
           echo "::group::🔒 Closing milestone"
 
-          MILESTONE_NUMBER=$(gh api "repos/${REPO}/milestones?state=open&per_page=100" \
-            --jq ".[] | select(.title == \"${MILESTONE_TITLE}\") | .number" \
-            2>/dev/null || true)
+          MILESTONE_NUMBER=$(gh api "repos/${REPO}/milestones?state=open&per_page=100" 2>/dev/null \
+            | jq -r --arg title "${MILESTONE_TITLE}" '.[] | select(.title == $title) | .number' || true)
 
           if [[ -z "${MILESTONE_NUMBER}" ]]; then
             echo "::error title=Not found::❌ No open milestone found with title '${MILESTONE_TITLE}'"
@@ -301,9 +297,8 @@ jobs:
           set -Eeuo pipefail
           echo "::group::🗑️ Deleting milestone"
 
-          MILESTONE_NUMBER=$(gh api "repos/${REPO}/milestones?state=all&per_page=100" \
-            --jq ".[] | select(.title == \"${MILESTONE_TITLE}\") | .number" \
-            2>/dev/null || true)
+          MILESTONE_NUMBER=$(gh api "repos/${REPO}/milestones?state=all&per_page=100" 2>/dev/null \
+            | jq -r --arg title "${MILESTONE_TITLE}" '.[] | select(.title == $title) | .number' || true)
 
           if [[ -z "${MILESTONE_NUMBER}" ]]; then
             echo "::error title=Not found::❌ No milestone found with title '${MILESTONE_TITLE}'"

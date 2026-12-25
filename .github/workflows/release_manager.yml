@@ -10,8 +10,8 @@ name: 🚀 Release Manager
 # with a warning, and stops the run when the bump does not raise the major version (the minor
 # version before v1.0.0). Pull requests from a hotfix/ branch are listed under Hotfixes. It writes
 # the release notes from the text under [Unreleased] in CHANGELOG.md or, when that is empty, from
-# the pull requests merged since the last tag. It creates the GitHub release and posts an
-# announcement to GitHub Discussions (category "Announcements"). For release_type release it first
+# the pull requests merged since the last release (for a prerelease: since the last tag). It creates
+# the GitHub release and posts an announcement to GitHub Discussions (category "Announcements"). For release_type release it first
 # makes a commit that updates CHANGELOG.md and the version in package.json and package-lock.json, on
 # the branch chore/changelog-<tag>, and tags that commit, so the tag and the release have the new
 # version everywhere. A pull request brings the commit to main; merge it after the release. A
@@ -750,19 +750,21 @@ jobs:
           fi
           echo "::notice title=Commit created::🔏 Commit ${COMMIT_SHA:0:7} created by github-actions[bot] at $(date -u)"
 
-          VERIFIED=$(gh api "repos/${REPO}/commits/${COMMIT_SHA}" \
-            --jq '.commit.verification.verified' 2>/dev/null || echo "false")
-
-          if [[ "$VERIFIED" != "true" ]]; then
-            echo "::warning title=Signature Warning::⚠️ Commit ${COMMIT_SHA:0:7} is not verified"
-          else
-            echo "::notice title=Signature Verified::🔏 Commit ${COMMIT_SHA:0:7} is verified"
-          fi
-
+          # Before the check, so that the branch of a prerelease is deleted when the check fails.
           {
             echo "sha=${COMMIT_SHA}"
             echo "branch=${BRANCH}"
           } >> "$GITHUB_OUTPUT"
+
+          # The tag takes over the status of this commit, so an unverified commit is not released.
+          VERIFIED=$(gh api "repos/${REPO}/commits/${COMMIT_SHA}" \
+            --jq '.commit.verification.verified' 2>/dev/null || echo "false")
+
+          if [[ "$VERIFIED" != "true" ]]; then
+            echo "::error title=Verification failed::❌ Commit ${COMMIT_SHA:0:7} is not verified, so ${NEW_TAG} is not released"
+            exit 1
+          fi
+          echo "::notice title=Signature Verified::🔏 Commit ${COMMIT_SHA:0:7} is verified"
           echo "::endgroup::"
 
       - name: 💾 Create pull request for the release commit

@@ -1,10 +1,11 @@
 ---
 name: 📅 Update Copyright Year
 
-# Sets the copyright year of the repository owner to the current year on 1 January, so NOTICE, LICENSE, the
-# README, and the other tracked text files always show the right year. The script
+# Sets the copyright year of the copyright holder to the current year on 1 January, so NOTICE, LICENSE, the
+# README, and the other tracked text files always show the right year. The holder is the name in the copyright
+# line of NOTICE; the name of the repository owner counts too. A warning tells when neither is found. The script
 # .github/scripts/copyright_year.py finds "Copyright 2025 Owner" and "© Owner 2025" (and ranges such as
-# "2024-2025"), matches the owner case-insensitively, and leaves the notices of third parties, CHANGELOG.md, and
+# "2024-2025"), matches the holder case-insensitively, and leaves the notices of third parties, CHANGELOG.md, and
 # the workflow files alone.
 #
 # The changed files go to the default branch in one signed commit (GraphQL createCommitOnBranch). If the branch
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       holder:
-        description: "Copyright holder (empty: the repository owner)"
+        description: "Copyright holder (empty: the name in NOTICE and the repository owner)"
         required: false
         type: string
         default: ""
@@ -49,7 +50,8 @@ jobs:
       REPO: ${{ github.repository }}
       BASE: ${{ github.event.repository.default_branch }}
       REVIEWER: ${{ github.repository_owner }}
-      HOLDER: ${{ inputs.holder || github.repository_owner }}
+      HOLDER_INPUT: ${{ inputs.holder }}
+      OWNER: ${{ github.repository_owner }}
       DRY_RUN: ${{ inputs.dry_run || false }}
       PR_BRANCH: chore/copyright-year
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -61,7 +63,7 @@ jobs:
           echo "::group::ℹ️ Execution context"
           echo "Repository: $REPO"
           echo "Event: ${GITHUB_EVENT_NAME}"
-          echo "Holder: $HOLDER"
+          echo "Holder: ${HOLDER_INPUT:-from NOTICE, and $OWNER}"
           echo "Dry run: $DRY_RUN"
           echo "::endgroup::"
 
@@ -79,17 +81,24 @@ jobs:
 
           CHECK=()
           [[ "$DRY_RUN" == "true" ]] && CHECK=(--check)
-          CHANGED=$(python3 .github/scripts/copyright_year.py --holder "$HOLDER" "${CHECK[@]}")
+          RESULT=$(python3 .github/scripts/copyright_year.py --holder "$HOLDER_INPUT" --owner "$OWNER" "${CHECK[@]}")
+          CHANGED=$(jq '.files' <<< "$RESULT")
           COUNT=$(jq 'length' <<< "$CHANGED")
+          FOUND=$(jq '.found' <<< "$RESULT")
+          HOLDER=$(jq -r '.holders | join(" and ")' <<< "$RESULT")
 
           {
             echo "year=$(date -u +%Y)"
             echo "count=${COUNT}"
+            echo "found=${FOUND}"
+            echo "holder=${HOLDER}"
             echo "head=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
           echo "$CHANGED" > "$RUNNER_TEMP/changed.json"
 
-          if [[ "$COUNT" == "0" ]]; then
+          if [[ "$FOUND" == "0" ]]; then
+            echo "::warning title=No copyright line::⚠️ No copyright year of $HOLDER was found, so nothing was updated. Run the workflow by hand with the right holder"
+          elif [[ "$COUNT" == "0" ]]; then
             echo "::notice title=Up to date::ℹ️ Every copyright year of $HOLDER is already current"
           else
             echo "::notice title=Files to update::📝 ${COUNT} file(s): $(jq -r 'join(", ")' <<< "$CHANGED")"
@@ -187,10 +196,10 @@ jobs:
 
           VERIFIED=$(gh api "repos/${REPO}/commits/${SHA}" --jq '.commit.verification.verified' 2>/dev/null || echo "false")
           if [[ "$VERIFIED" != "true" ]]; then
-            echo "::warning title=Signature Warning::⚠️ Commit ${SHA:0:7} is not verified"
-          else
-            echo "::notice title=Signature Verified::🔏 Commit ${SHA:0:7} is verified"
+            echo "::error title=Verification failed::❌ Commit ${SHA:0:7} on ${TARGET} is not verified"
+            exit 1
           fi
+          echo "::notice title=Signature Verified::🔏 Commit ${SHA:0:7} is verified"
 
           # The tree of the new commit must hold exactly the local result.
           git add -A
@@ -213,6 +222,7 @@ jobs:
         if: steps.commit.outputs.mode == 'pull_request'
         env:
           YEAR: ${{ steps.files.outputs.year }}
+          HOLDER: ${{ steps.files.outputs.holder }}
           MESSAGE: ${{ steps.commit.outputs.message }}
         run: |
           set -Eeuo pipefail
@@ -255,6 +265,8 @@ jobs:
           PR_STEP: ${{ steps.pull_request.outcome }}
           YEAR: ${{ steps.files.outputs.year }}
           COUNT: ${{ steps.files.outputs.count }}
+          FOUND: ${{ steps.files.outputs.found }}
+          HOLDER: ${{ steps.files.outputs.holder }}
           MODE: ${{ steps.commit.outputs.mode }}
           PR_URL: ${{ steps.pull_request.outputs.url }}
           OVERALL: ${{ job.status == 'success' && '✅' || '❌' }}
@@ -274,7 +286,7 @@ jobs:
           case "${MODE:-}" in
             direct) RESULT="Committed to the default branch" ;;
             pull_request) RESULT="Pull request: ${PR_URL}" ;;
-            *) if [[ "$DRY_RUN" == "true" ]]; then RESULT="Simulation, nothing committed"; else RESULT="Nothing to do"; fi ;;
+            *) if [[ "$DRY_RUN" == "true" ]]; then RESULT="Simulation, nothing committed"; elif [[ "${FOUND:-}" == "0" ]]; then RESULT="⚠️ No copyright line of the holder found"; else RESULT="Nothing to do"; fi ;;
           esac
 
           cat <<EOF >> "$GITHUB_STEP_SUMMARY"
@@ -292,7 +304,7 @@ jobs:
 
           ### ⚙️ Runtime Configuration
 
-          - **Holder:** ${HOLDER}
+          - **Holder:** ${HOLDER:-unknown}
           - **Year:** ${YEAR:-unknown}
           - **Files changed:** ${COUNT:-0}
           - **Dry run:** ${DRY_RUN}

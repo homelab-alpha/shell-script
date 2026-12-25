@@ -212,7 +212,7 @@ jobs:
           echo "created=true" >> "$GITHUB_OUTPUT"
           echo "::notice title=Branch created::🌿 Branch $BADGES_BRANCH created at ${COMMIT_SHA:0:7} (verification: $VERIFIED)"
           if [[ "${VERIFIED%%$'\t'*}" != "true" ]]; then
-            echo "::warning title=Unsigned root commit::⚠️ The initial commit of $BADGES_BRANCH is not verified ($VERIFIED). Later commits use the Contents API and are verified."
+            echo "::error title=Unsigned root commit::❌ The initial commit of $BADGES_BRANCH is not verified ($VERIFIED). Later commits use the Contents API and are verified."
           fi
           echo "::endgroup::"
 

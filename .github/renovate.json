@@ -30,12 +30,6 @@
       "matchDepTypes": ["dependencies", "devDependencies"]
     },
     {
-      "description": "Group the first digest pins of all container images in one pull request",
-      "matchDatasources": ["docker"],
-      "matchUpdateTypes": ["pin"],
-      "groupName": "container image digests"
-    },
-    {
       "description": "Group GitHub Actions patch, pin, and digest updates in one pull request, reviewed by a maintainer",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["patch", "pin", "pinDigest", "digest"],
@@ -89,6 +83,12 @@
       "matchManagers": ["gomod"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "go modules"
+    },
+    {
+      "description": "Group the first digest pins of all container images in one pull request; after the other groups, so it wins",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["pin", "pinDigest"],
+      "groupName": "container image digests"
     },
     {
       "description": "Keep Node.js on major version 26 (LTS)",

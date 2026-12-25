@@ -72,7 +72,8 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --help|-h)
-      head -n 30 "$0" | tail -n +3 | sed 's/^# \?//'
+      # Print the comment block at the top, up to the first line of code.
+      awk 'NR < 3 { next } /^#/ { sub(/^# ?/, ""); print; next } /^$/ { print; next } { exit }' "$0"
       exit 0
       ;;
     *)

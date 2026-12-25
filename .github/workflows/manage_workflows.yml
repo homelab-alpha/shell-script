@@ -43,7 +43,7 @@ on:
         type: boolean
         default: false
       copyright_year:
-        description: "📅 Update Copyright Year: the copyright year of the owner (1 January)"
+        description: "📅 Update Copyright Year: the copyright year of the holder (1 January)"
         type: boolean
         default: false
       # Pull requests
