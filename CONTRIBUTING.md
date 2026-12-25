@@ -313,9 +313,9 @@ quality. The following linters are active:
 - **YAML** — YAML formatting (Prettier)
 
 Run `npm ci` and `npm run lint` locally before submitting a pull request to
-catch issues early. Pull requests targeting `main` run `npm run lint` (Prettier,
-textlint terminology, and merge conflict markers) automatically. The full Super
-Linter runs on every push to `main`.
+catch issues early. Pull requests targeting `main` or a `dev/**` branch run
+`npm run lint` (Prettier, textlint terminology, and merge conflict markers)
+automatically. The full Super Linter runs on every push to `main`.
 
 ### Changelog
 

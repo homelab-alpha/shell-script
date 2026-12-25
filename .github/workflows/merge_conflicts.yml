@@ -2,19 +2,21 @@
 name: ⚔️ Detect Merge Conflicts
 
 # Labels a pull request that has a merge conflict ("PR: please resolve merge conflict") and comments
-# on it. It runs when a pull request is updated and on pushes to main, because those can make other
-# pull requests conflict. It retries up to 5 times, 60 seconds apart, while GitHub works out whether
-# a pull request can be merged. It uses eps1lon/actions-label-merge-conflict, which the policy
-# approves.
+# on it. It runs when a pull request is updated and on pushes to main and to the development
+# branches (dev/**), because those can make other pull requests conflict. It retries up to 5 times,
+# 60 seconds apart, while GitHub works out whether a pull request can be merged. It uses
+# eps1lon/actions-label-merge-conflict, which the policy approves.
 
 on:
   push:
     branches:
       - main
+      - "dev/**"
 
   pull_request:
     branches:
       - main
+      - "dev/**"
     types:
       - synchronize
 
@@ -112,6 +114,7 @@ jobs:
         if: always()
         env:
           CHECK_STATUS: ${{ steps.conflict_check.outcome == 'success' && '✅ Success' || '❌ Failed' }}
+          TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
         run: |
           set -Eeuo pipefail
           echo "::group::📊 Generating Summary Report"
@@ -129,7 +132,7 @@ jobs:
 
           ### ⚙️ Runtime Configuration
 
-          - **Target Branch:** main
+          - **Target Branch:** ${TARGET_BRANCH}
           - **Timeout:** 15 min
           - **Retry After:** ${RETRY_AFTER} sec
           - **Retry Max:** ${RETRY_MAX}

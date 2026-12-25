@@ -1,11 +1,11 @@
 ---
 name: 🛡️ CodeQL Security Analysis
 
-# CodeQL code scanning. It runs on pushes and pull requests to main, every Sunday, and by hand. It
-# analyzes the GitHub Actions workflows; add a language to the matrix when the repository has source
-# code for it, because CodeQL fails when it finds nothing to analyze. Code scanning must be available
-# for the repository (a private repository needs GitHub Code Security); switch this workflow off in the
-# Actions settings when it is not.
+# CodeQL code scanning. It runs on pushes to main, on pull requests to main and to the development
+# branches (dev/**), every Sunday, and by hand. It analyzes the GitHub Actions workflows; add a
+# language to the matrix when the repository has source code for it, because CodeQL fails when it
+# finds nothing to analyze. Code scanning must be available for the repository (a private repository
+# needs GitHub Code Security); switch this workflow off in the Actions settings when it is not.
 
 on:
   push:
@@ -15,6 +15,7 @@ on:
   pull_request:
     branches:
       - main
+      - "dev/**"
 
   schedule:
     - cron: "0 3 * * 0"
