@@ -2,8 +2,8 @@
 
 # Filename: new_docker_project.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-12-26T10:55:00+00:00
-# Version: 2.2.1
+# Date: 2026-12-26T12:30:00+00:00
+# Version: 2.2.2
 
 # Description: This script creates a new Docker container directory structure
 # and configuration files based on user input.
@@ -820,7 +820,7 @@ general-log = 0
 
 # Specify a directory for temporary files. Storing temporary files on an SSD
 # can improve performance.
-# tmpdir = /tmp:rw,size=2G
+# tmpdir = /tmp
 
 # ============================================
 # SSL/TLS Security

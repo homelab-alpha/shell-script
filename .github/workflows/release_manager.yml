@@ -1,7 +1,7 @@
 ---
 name: 🚀 Release Manager
 
-# Publishes a release (README.md, "Option A", step 7). The inputs bump_type (testing, hotfix,
+# Publishes a release. The inputs bump_type (testing, hotfix,
 # coldfix, patch, minor, major) and release_type (alpha, beta, rc, release) decide the version,
 # counted from the last tag; alpha, beta, and rc are prereleases. A hotfix is an urgent patch of the
 # last release, published at once (release type release). A cold fix is a planned patch of the last
