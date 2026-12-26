@@ -1,7 +1,7 @@
 # GitHub Actions
 
 - **Policy ID:** ENG-CI-001
-- **Version:** 1.8.1
+- **Version:** 1.8.2
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -214,9 +214,9 @@ still run.
 
 A repository that is created from the template gets its files in one push to
 `main`, and its workflows are on. That push must not start the workflows that
-run on a push, because the **Initialize Repository** workflow replaces the
-history of `main` afterwards. These workflows **must** add this condition to
-their first job:
+run on a push, because the setup of the repository replaces the history of
+`main` afterwards. These workflows **must** add this condition to their first
+job:
 
 ```yaml
 if: |
@@ -339,9 +339,8 @@ required.
 
 Most workflows in this repository use this method. `release_manager.yml` and
 `copyright_year.yml` commit several files at once through
-[GraphQL](#multi-file-commits-via-graphql). `init_repository.yml` and the first
-commit of the `badges` branch in `badges.yml` use the Git Data API. GitHub signs
-those commits too.
+[GraphQL](#multi-file-commits-via-graphql). The first commit of the `badges`
+branch in `badges.yml` uses the Git Data API. GitHub signs those commits too.
 
 ### Automated Commits via Contents API
 
@@ -488,9 +487,9 @@ fi
 ```
 
 Set `REVIEWER` in the `env` of the job to `${{ github.repository_owner }}`.
-Never put a template placeholder in a workflow file: `init.sh` would fill it in,
-and the `GITHUB_TOKEN` cannot commit a change to a workflow file, so the
-Initialize Repository workflow would fail.
+Never put a template placeholder in a workflow file: a workflow that fills it in
+cannot commit the result, because the `GITHUB_TOKEN` cannot change a workflow
+file.
 
 ### Multi-file Commits via GraphQL
 
@@ -520,7 +519,7 @@ gh api graphql --input payload.json
       "expectedHeadOid": "<current head SHA of the branch>",
       "fileChanges": {
         "additions": [{ "path": "README.md", "contents": "<base64>" }],
-        "deletions": [{ "path": "init.sh" }]
+        "deletions": [{ "path": "example.txt" }]
       }
     }
   }
@@ -548,10 +547,11 @@ The reference implementation is `.github/workflows/copyright_year.yml`.
 `.github/workflows/release_manager.yml` uses the same mutation, but does not
 compare the trees.
 
-`.github/workflows/init_repository.yml` is a deliberate exception. It makes a
-commit without a parent, which `createCommitOnBranch` cannot do. It creates the
-blobs, the tree, and the commit through the Git Data API with `GITHUB_TOKEN`,
-verifies the signature of the commit, and only then points the branch to it.
+A commit without a parent is a deliberate exception, because
+`createCommitOnBranch` cannot make one. Only the first commit of a branch with
+its own history needs it, such as the `badges` branch in `badges.yml`. Such a
+workflow creates the blobs, the tree, and the commit through the Git Data API
+with `GITHUB_TOKEN`, and checks the signature of the commit.
 
 ### Workflow Files
 
@@ -1056,6 +1056,7 @@ Use this checklist when authoring or reviewing a workflow:
 | 1.7.1   | 2026-12-24 | Homelab-Alpha | Correct the text about Renovate, and do not cancel a run in the reference workflow.                     |
 | 1.8.0   | 2026-12-25 | Homelab-Alpha | Allow `docker compose config`, and correct the commit methods and the reference for multi-file commits. |
 | 1.8.1   | 2026-12-25 | Homelab-Alpha | Name `badges.yml` as a user of the Git Data API.                                                        |
+| 1.8.2   | 2026-12-26 | Homelab-Alpha | Remove the references to files that this repository does not have.                                      |
 
 ## 🏁 Final Statement
 

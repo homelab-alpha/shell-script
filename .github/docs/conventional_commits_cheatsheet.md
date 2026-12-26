@@ -45,6 +45,10 @@ any other type.
 the type `fix`. It is listed under **Hotfixes** in the changelog, and is
 released with the Release Manager bump type `hotfix`.
 
+A planned fix that is tested first also has the type `fix`, on a normal `fix/`
+branch. It is released with the bump type `coldfix`, as a prerelease (`alpha`,
+`beta`, or `rc`) of the next patch version.
+
 ## Choose the Type
 
 Go down the list and take the first answer that is "yes". This keeps the choice
