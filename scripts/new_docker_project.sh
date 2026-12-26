@@ -2,8 +2,8 @@
 
 # Filename: new_docker_project.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-19T11:20:24+01:00
-# Version: 2.2.0
+# Date: 2026-12-26T10:55:00+00:00
+# Version: 2.2.1
 
 # Description: This script creates a new Docker container directory structure
 # and configuration files based on user input.
@@ -231,8 +231,8 @@ services:
       ${container_name}_db:
         condition: service_healthy
         restart: true
-      ${container_name}_redis:
-        condition: service_healthy
+      # ${container_name}_redis:
+      #   condition: service_healthy
     volumes:
       # rw: Read and write access. ro: Read-only access. z: multiple containers. Z: private and unshared
       # - ${container_name}_app:/change_me
@@ -481,8 +481,8 @@ services:
       ${container_name}_testing_db:
         condition: service_healthy
         restart: true
-      ${container_name}_testing_redis:
-        condition: service_healthy
+      # ${container_name}_testing_redis:
+      #   condition: service_healthy
     volumes:
       # rw: Read and write access. ro: Read-only access. z: multiple containers. Z: private and unshared
       # - ${container_name}_testing_app:/change_me
