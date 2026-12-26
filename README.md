@@ -98,7 +98,7 @@ More documentation is on the
 | `new_docker_project.sh`               | Creates a Docker container directory structure and configuration files from user input.                                |
 | `ssh_keygen_script.sh`                | Generates and converts SSH key pairs.                                                                                  |
 | `super_linter.sh`                     | Runs GitHub Super Linter locally in a Docker container.                                                                |
-| `sync_containers.sh`                  | Synchronizes Docker container images from a predefined list, with a disk space check and a log file.                   |
+| `sync_containers.sh`                  | Synchronizes Docker container images from a predefined list, with a log file.                                          |
 | `uptime_kuma_pr_test_v2.sh`           | Tests Uptime Kuma 2.x pull requests in a Docker container.                                                             |
 | `user_accounts_info.sh`               | Lists system and normal user accounts.                                                                                 |
 
@@ -292,7 +292,7 @@ shell-script/
 │   ├── new_docker_project.sh                   # Creates a Docker container directory structure and configuration files from user input
 │   ├── ssh_keygen_script.sh                    # Generates and converts SSH key pairs
 │   ├── super_linter.sh                         # Runs GitHub Super Linter locally in a Docker container
-│   ├── sync_containers.sh                      # Synchronizes Docker container images from a predefined list, with a disk space check and a log file
+│   ├── sync_containers.sh                      # Synchronizes Docker container images from a predefined list, with a log file
 │   ├── uptime_kuma_pr_test_v2.sh               # Tests Uptime Kuma 2.x pull requests in a Docker container
 │   └── user_accounts_info.sh                   # Lists system and normal user accounts
 ├── .editorconfig                               # Editor settings (indent, line endings)

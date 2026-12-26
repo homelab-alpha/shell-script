@@ -2,13 +2,13 @@
 
 # Filename: sync_containers.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-12-02T16:00:00+01:00
-# Version: 1.0.1
+# Date: 2026-12-26T13:00:00+01:00
+# Version: 1.0.2
 
 # Description:
 # This script is designed to synchronize Docker container images from a predefined list.
-# It performs several checks including system disk space validation, verifies the format
-# of Docker container labels, and logs all actions and errors to a log file.
+# It verifies the format of the image names, pulls the images, and logs all actions and errors
+# to a log file.
 
 # Usage: ./sync_containers.sh
 #
@@ -51,18 +51,18 @@ display_help() {
   echo "================================================================================"
   echo
   echo "Usage:"
-  echo "  ./sync_containers.sh [options]"
+  echo "  ./sync_containers.sh"
   echo
-  echo "Options:"
-  echo "  1. --update   : Synchronize Docker containers"
-  echo "  2. --info     : Show current user's system and Docker information."
+  echo "Answers at the prompt:"
+  echo "  1, --update   : Synchronize Docker containers."
+  echo "  2, --info     : Show current user's system and Docker information."
   echo "  h, --help     : Display this help message."
   echo "  q, --quit     : Exit the script."
   echo
   echo "Description:"
   echo "  This script helps you synchronize Docker container images from a"
-  echo "  predefined list. It validates container labels, checks disk space,"
-  echo "  and ensures Docker and network connectivity before pulling the images."
+  echo "  predefined list. It validates the format of the image names, pulls"
+  echo "  the images, and writes the results to a log file."
   echo
   echo "================================================================================"
   echo
