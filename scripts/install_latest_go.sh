@@ -2,12 +2,12 @@
 
 # Filename: install_latest_go.sh
 # Author: GJS (homelab-alpha)
-# Date: 2025-11-11T16:01:05+01:00
-# Version: 1.2.0
+# Date: 2026-12-26T09:21:00+00:00
+# Version: 1.3.0
 
 # Description: This script fetches the latest version of Go from the official Go
-# download page, downloads it, installs it to /usr/local/go, and cleans up the
-# downloaded files.
+# download page, downloads it, verifies its SHA-256 checksum, installs it to
+# /usr/local/go, and cleans up the downloaded files.
 
 # Usage: ./install_latest_go.sh
 
@@ -27,6 +27,27 @@ log_error() {
   local TIMESTAMP
   TIMESTAMP=$(date +"%b %d, %Y %H:%M:%S")
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
+}
+
+# Function to verify the SHA-256 checksum of a download before it is installed.
+# When the checksum is missing or differs, the download is removed.
+verify_checksum() {
+  local FILE="$1"
+  local EXPECTED="$2"
+
+  if [[ ! "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]; then
+    log_error "No SHA-256 checksum found for $(basename "$FILE")."
+    rm -f "$FILE"
+    return 1
+  fi
+
+  if ! echo "$EXPECTED  $FILE" | sha256sum --check --status; then
+    log_error "The SHA-256 checksum of $(basename "$FILE") does not match the published checksum."
+    rm -f "$FILE"
+    return 1
+  fi
+
+  log "SHA-256 checksum verified: $EXPECTED"
 }
 
 log "─────────────────────────────────────────────────"
@@ -53,6 +74,12 @@ log "Latest version of Go: $LATEST_VERSION"
 DOWNLOAD_URL="https://go.dev/dl/go${LATEST_VERSION}.linux-amd64.tar.gz"
 log "Constructed download URL: $DOWNLOAD_URL"
 
+# The Go download page publishes the SHA-256 checksum of every file as JSON
+CHECKSUM=$(curl -fsSL "https://go.dev/dl/?mode=json" | awk -F'"' -v file="go${LATEST_VERSION}.linux-amd64.tar.gz" '
+  $2 == "filename" { name = $4 }
+  $2 == "sha256" && name == file && !found { print $4; found = 1 }
+')
+
 # Set the directory where the tarball will be downloaded
 DOWNLOAD_DIR="$HOME/Downloads"
 log "Download directory: $DOWNLOAD_DIR"
@@ -65,6 +92,12 @@ if ! wget "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/go${LATEST_VERSION}.linux-amd64.tar.
 fi
 echo
 log "Successfully downloaded Go version ${LATEST_VERSION} to $DOWNLOAD_DIR."
+
+log "Verifying the SHA-256 checksum..."
+if ! verify_checksum "$DOWNLOAD_DIR/go${LATEST_VERSION}.linux-amd64.tar.gz" "$CHECKSUM"; then
+  log_error "Go was not installed. Exiting."
+  exit 1
+fi
 
 log "Extracting Go files..."
 

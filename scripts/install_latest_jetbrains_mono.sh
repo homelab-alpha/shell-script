@@ -2,12 +2,13 @@
 
 # Filename: install_latest_jetbrains_mono.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-10-28T12:10:35+01:00
-# Version: 1.1.3
+# Date: 2026-12-26T09:21:00+00:00
+# Version: 1.2.0
 
 # Description: This script fetches the latest version of JetBrains Mono from the
-# official GitHub repository, downloads it, installs it to the system-wide fonts
-# directory, and cleans up the downloaded files.
+# official GitHub repository, downloads it, verifies its SHA-256 checksum,
+# installs it to the system-wide fonts directory, and cleans up the downloaded
+# files.
 
 # Usage: sudo ./install_latest_jetbrains_mono.sh
 
@@ -27,6 +28,27 @@ log_error() {
   local TIMESTAMP
   TIMESTAMP=$(date +"%b %d, %Y %H:%M:%S")
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
+}
+
+# Function to verify the SHA-256 checksum of a download before it is installed.
+# When the checksum is missing or differs, the download is removed.
+verify_checksum() {
+  local FILE="$1"
+  local EXPECTED="$2"
+
+  if [[ ! "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]; then
+    log_error "No SHA-256 checksum found for $(basename "$FILE")."
+    rm -f "$FILE"
+    return 1
+  fi
+
+  if ! echo "$EXPECTED  $FILE" | sha256sum --check --status; then
+    log_error "The SHA-256 checksum of $(basename "$FILE") does not match the published checksum."
+    rm -f "$FILE"
+    return 1
+  fi
+
+  log "SHA-256 checksum verified: $EXPECTED"
 }
 
 log "─────────────────────────────────────────────────"
@@ -50,7 +72,8 @@ for cmd in "${commands[@]}"; do
 done
 
 log "Fetching the latest version of JetBrains Mono from GitHub..."
-LATEST_VERSION=$(curl -s https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
+RELEASE_JSON=$(curl -fsSL https://api.github.com/repos/JetBrains/JetBrainsMono/releases/latest)
+LATEST_VERSION=$(grep '"tag_name":' <<<"$RELEASE_JSON" | sed -E 's/.*"v([^"]+)".*/\1/')
 
 # If the version is not fetched successfully, exit the script.
 if [ -z "$LATEST_VERSION" ]; then
@@ -64,6 +87,18 @@ DOWNLOAD_URL="https://github.com/JetBrains/JetBrainsMono/releases/download/v${LA
 DOWNLOAD_DIR="$HOME/Downloads"
 JETBRAINS_MONO_DIR="/usr/share/fonts/jetbrains-mono"
 
+# GitHub publishes the SHA-256 digest of every release file in the same response
+CHECKSUM=$(awk -F'"' -v asset="JetBrainsMono-${LATEST_VERSION}.zip" '
+  $2 == "name" { name = $4 }
+  $2 == "digest" && name == asset { sub(/^sha256:/, "", $4); print $4; exit }
+' <<<"$RELEASE_JSON")
+
+# Version 2.304 is older than these digests (June 2025) and JetBrains publishes no
+# checksum for it, so the checksum of that version is fixed here.
+if [[ -z "$CHECKSUM" && "$LATEST_VERSION" == "2.304" ]]; then
+  CHECKSUM="6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf"
+fi
+
 log "Ensuring download directory exists: $DOWNLOAD_DIR"
 mkdir -p "$DOWNLOAD_DIR"
 
@@ -75,6 +110,12 @@ if ! wget -v "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}.z
 fi
 echo
 log "Successfully downloaded JetBrains Mono to $DOWNLOAD_DIR."
+
+log "Verifying the SHA-256 checksum..."
+if ! verify_checksum "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}.zip" "$CHECKSUM"; then
+  log_error "JetBrains Mono was not installed. Exiting."
+  exit 1
+fi
 
 log "Extracting JetBrains Mono zip file..."
 unzip "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}.zip" -d "$DOWNLOAD_DIR/JetBrainsMono-${LATEST_VERSION}"
