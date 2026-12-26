@@ -2,8 +2,8 @@
 
 # Filename: ex.sh
 # Author: GJS (homelab-alpha)
-# Date: 2024-05-26T11:59:43+02:00
-# Version: 1.0
+# Date: 2026-12-26T09:21:00+00:00
+# Version: 1.1
 
 # Description: This script provides a convenient way to extract various archive
 # formats including tar, zip, gzip, bzip2, rar, etc. It simplifies the
@@ -18,7 +18,7 @@
 function ex() {
   if [ -f "$1" ]; then
     # The first pattern that matches wins, so the double extensions (.tar.bz2,
-    # .tar.gz, .pax.Z) come before the single ones (.bz2, .gz, .Z).
+    # .tar.gz, .tar.zip, .pax.Z) come before the single ones (.bz2, .gz, .zip, .Z).
     case "$1" in
     *.tar.bz2) tar -jxvf "$1" ;;
     *.tar.gz) tar -zxvf "$1" ;;
@@ -28,6 +28,7 @@ function ex() {
     *.tar) tar -xvf "$1" ;;
     *.tbz2) tar -jxvf "$1" ;;
     *.tgz) tar -zxvf "$1" ;;
+    *.tar.zip) "$(command -v 7z || command -v 7zz || command -v 7za || echo 7z)" x -- "$1" ;; # From tarzip: unzip does not support AES
     *.zip | *.ZIP) unzip "$1" ;;
     *.pax) pax -r <"$1" ;;
     *.pax.Z) uncompress "$1" --stdout | pax -r ;;

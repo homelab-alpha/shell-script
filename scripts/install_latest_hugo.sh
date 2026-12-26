@@ -2,12 +2,12 @@
 
 # Filename: install_latest_hugo.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-10-28T12:10:35+01:00
-# Version: 1.1.3
+# Date: 2026-12-26T09:21:00+00:00
+# Version: 1.2.0
 
 # Description: This script fetches the latest version of Hugo from the official
-# GitHub repository, downloads it, installs it to /usr/local/hugo-extended, and
-# cleans up the downloaded files.
+# GitHub repository, downloads it, verifies its SHA-256 checksum, installs it to
+# /usr/local/hugo-extended, and cleans up the downloaded files.
 
 # Usage: ./install_latest_hugo.sh
 
@@ -27,6 +27,27 @@ log_error() {
   local TIMESTAMP
   TIMESTAMP=$(date +"%b %d, %Y %H:%M:%S")
   echo "$TIMESTAMP [ERROR] - $1" | tee -a "$LOG_FILE"
+}
+
+# Function to verify the SHA-256 checksum of a download before it is installed.
+# When the checksum is missing or differs, the download is removed.
+verify_checksum() {
+  local FILE="$1"
+  local EXPECTED="$2"
+
+  if [[ ! "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]; then
+    log_error "No SHA-256 checksum found for $(basename "$FILE")."
+    rm -f "$FILE"
+    return 1
+  fi
+
+  if ! echo "$EXPECTED  $FILE" | sha256sum --check --status; then
+    log_error "The SHA-256 checksum of $(basename "$FILE") does not match the published checksum."
+    rm -f "$FILE"
+    return 1
+  fi
+
+  log "SHA-256 checksum verified: $EXPECTED"
 }
 
 log "─────────────────────────────────────────────────"
@@ -53,6 +74,10 @@ log "Latest version of Hugo: $LATEST_VERSION"
 DOWNLOAD_URL="https://github.com/gohugoio/hugo/releases/download/v${LATEST_VERSION}/hugo_extended_${LATEST_VERSION}_linux-amd64.tar.gz"
 log "Constructed download URL: $DOWNLOAD_URL"
 
+# Every Hugo release has a file with the SHA-256 checksums of its downloads
+CHECKSUM=$(curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${LATEST_VERSION}/hugo_${LATEST_VERSION}_checksums.txt" |
+  awk -v file="hugo_extended_${LATEST_VERSION}_linux-amd64.tar.gz" '$2 == file { print $1 }')
+
 # Defining the directory for downloading the Hugo package
 DOWNLOAD_DIR="$HOME/Downloads"
 log "Download directory: $DOWNLOAD_DIR"
@@ -65,6 +90,12 @@ if ! wget "$DOWNLOAD_URL" -O "$DOWNLOAD_DIR/hugo_extended_${LATEST_VERSION}_linu
 fi
 echo
 log "Successfully downloaded Hugo version ${LATEST_VERSION} to $DOWNLOAD_DIR."
+
+log "Verifying the SHA-256 checksum..."
+if ! verify_checksum "$DOWNLOAD_DIR/hugo_extended_${LATEST_VERSION}_linux-amd64.tar.gz" "$CHECKSUM"; then
+  log_error "Hugo was not installed. Exiting."
+  exit 1
+fi
 
 log "Extracting Hugo files..."
 tar -xzf "$DOWNLOAD_DIR/hugo_extended_${LATEST_VERSION}_linux-amd64.tar.gz" -C "$DOWNLOAD_DIR"

@@ -2,8 +2,8 @@
 
 # Filename: ssh_keygen_script.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-12-01T14:00:00+00:00
-# Version: 1.0.2
+# Date: 2026-12-26T09:21:00+00:00
+# Version: 1.0.3
 
 # Description: This script generates an SSH key pair (ed25519 or RSA) for a
 # server and converts the private key to the PuTTY format (.ppk) with puttygen.
@@ -32,8 +32,9 @@
 # - The script stops when a key with the same file name exists, so a key is
 #   never overwritten.
 # - Verbose mode provides additional information about the key pair generation
-#   and conversion process, including the contents of the generated and
-#   converted public keys.
+#   and conversion process: the content of the generated public key and the path
+#   of the converted key. The converted key holds the private key, so its
+#   content is never shown.
 
 # Default values
 ssh_dir="$HOME/.ssh"                      # Default SSH directory
@@ -65,8 +66,8 @@ display_verbose_info() {
   if [ "$verbose" == "true" ]; then
     print_cyan "${key_type} public key:"
     cat "${key_file}.pub"
-    print_cyan "Converted ${key_type} public key:"
-    cat "${key_file}.${extension}"
+    print_cyan "Converted ${key_type} key (holds the private key, keep it secret):"
+    echo "${key_file}.${extension}"
   fi
 }
 

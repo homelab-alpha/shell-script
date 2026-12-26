@@ -88,11 +88,11 @@ More documentation is on the
 | `github_pr_inspector.sh`              | Interactive menu that builds `.patch` and `.diff` links for GitHub pull requests.                                      |
 | `gnome_keybindings_backup_restore.sh` | Backs up and restores GNOME keybindings.                                                                               |
 | `gpg_keygen_script.sh`                | Generates a GPG key pair.                                                                                              |
-| `install_latest_dart_sass.sh`         | Installs the latest Dart Sass to `/usr/local/dart-sass`.                                                               |
-| `install_latest_go.sh`                | Installs the latest Go to `/usr/local/go`.                                                                             |
-| `install_latest_hugo.sh`              | Downloads and installs the latest Hugo release.                                                                        |
-| `install_latest_jetbrains_mono.sh`    | Installs the latest JetBrains Mono font in the system-wide fonts directory.                                            |
-| `install_latest_protoc.sh`            | Installs the latest protoc (Protocol Buffers) to `/usr/local/protoc`.                                                  |
+| `install_latest_dart_sass.sh`         | Installs the latest Dart Sass to `/usr/local/dart-sass` after a SHA-256 check.                                         |
+| `install_latest_go.sh`                | Installs the latest Go to `/usr/local/go` after a SHA-256 check.                                                       |
+| `install_latest_hugo.sh`              | Installs the latest Hugo release after a SHA-256 check.                                                                |
+| `install_latest_jetbrains_mono.sh`    | Installs the latest JetBrains Mono font system-wide after a SHA-256 check.                                             |
+| `install_latest_protoc.sh`            | Installs the latest protoc (Protocol Buffers) to `/usr/local/protoc` after a SHA-256 check.                            |
 | `maintain_git_repo.sh`                | Replaces the history of `main` with one new commit and force-pushes it, after you confirm.                             |
 | `new_docker_compose_file.sh`          | Creates a Docker Compose environment (directories, compose files, and database and app configuration) from user input. |
 | `new_docker_project.sh`               | Creates a Docker container directory structure and configuration files from user input.                                |
@@ -104,18 +104,18 @@ More documentation is on the
 
 ### Functions
 
-| File                     | Function                       | Purpose                                                                               |
-| :----------------------- | :----------------------------- | :------------------------------------------------------------------------------------ |
-| `cpg.sh`                 | `cpg`                          | Copies a file, or copies a directory and enters the copy.                             |
-| `dns_check.sh`           | `dns-checker`                  | Checks network connectivity and DNS server availability.                              |
-| `encrypt_and_decrypt.sh` | `file-encrypt`, `file-decrypt` | Encrypts and decrypts a file with AES-256 through OpenSSL. Archive a directory first. |
-| `ex.sh`                  | `ex`                           | Extracts archives (tar, zip, gzip, bzip2, rar, and more) by detecting the format.     |
-| `health_check.sh`        | `health-check`                 | Checks the availability of a URL over HTTP and HTTPS.                                 |
-| `mkdirg.sh`              | `mkdirg`                       | Creates a directory and enters it.                                                    |
-| `mvg.sh`                 | `mvg`                          | Moves a file and enters the destination, or moves a directory and enters it.          |
-| `targzip.sh`             | `targzip`                      | Creates a gzip-compressed tar archive.                                                |
-| `tarzip.sh`              | `tarzip`                       | Creates an encrypted zip archive (`.tar.zip`) of a directory.                         |
-| `up.sh`                  | `up`                           | Moves up a number of directory levels.                                                |
+| File                     | Function                       | Purpose                                                                                 |
+| :----------------------- | :----------------------------- | :-------------------------------------------------------------------------------------- |
+| `cpg.sh`                 | `cpg`                          | Copies a file, or copies a directory and enters the copy.                               |
+| `dns_check.sh`           | `dns-checker`                  | Checks network connectivity and DNS server availability.                                |
+| `encrypt_and_decrypt.sh` | `file-encrypt`, `file-decrypt` | Encrypts and decrypts a file with AES-256 through OpenSSL. Archive a directory first.   |
+| `ex.sh`                  | `ex`                           | Extracts archives (tar, zip, gzip, bzip2, rar, and more) by detecting the format.       |
+| `health_check.sh`        | `health-check`                 | Checks the availability of a URL over HTTP and HTTPS.                                   |
+| `mkdirg.sh`              | `mkdirg`                       | Creates a directory and enters it.                                                      |
+| `mvg.sh`                 | `mvg`                          | Moves a file and enters the destination, or moves a directory and enters it.            |
+| `targzip.sh`             | `targzip`                      | Creates a gzip-compressed tar archive.                                                  |
+| `tarzip.sh`              | `tarzip`                       | Creates a zip archive (`.tar.zip`) of a directory, encrypted with AES-256. Needs 7-Zip. |
+| `up.sh`                  | `up`                           | Moves up a number of directory levels.                                                  |
 
 ## Project Status
 
@@ -271,7 +271,7 @@ shell-script/
 │   ├── mkdirg.sh                               # Creates a directory and enters it.
 │   ├── mvg.sh                                  # Moves a file and enters the destination, or moves a directory and enters it.
 │   ├── targzip.sh                              # Creates a gzip-compressed tar archive.
-│   ├── tarzip.sh                               # Creates an encrypted zip archive (`.tar.zip`) of a directory.
+│   ├── tarzip.sh                               # Creates a zip archive (`.tar.zip`) of a directory, encrypted with AES-256. Needs 7-Zip.
 │   └── up.sh                                   # Moves up a number of directory levels.
 ├── scripts/                                    # Utility and automation shell scripts
 │   ├── audio_converter.sh                      # Converts m4a, mp3, and wma files to MP3
@@ -282,11 +282,11 @@ shell-script/
 │   ├── github_pr_inspector.sh                  # Interactive menu that builds `.patch` and `.diff` links for GitHub pull requests
 │   ├── gnome_keybindings_backup_restore.sh     # Backs up and restores GNOME keybindings
 │   ├── gpg_keygen_script.sh                    # Generates a GPG key pair
-│   ├── install_latest_dart_sass.sh             # Installs the latest Dart Sass to `/usr/local/dart-sass`
-│   ├── install_latest_go.sh                    # Installs the latest Go to `/usr/local/go`
-│   ├── install_latest_hugo.sh                  # Downloads and installs the latest Hugo release
-│   ├── install_latest_jetbrains_mono.sh        # Installs the latest JetBrains Mono font in the system-wide fonts directory
-│   ├── install_latest_protoc.sh                # Installs the latest protoc
+│   ├── install_latest_dart_sass.sh             # Installs the latest Dart Sass to `/usr/local/dart-sass` after a SHA-256 check
+│   ├── install_latest_go.sh                    # Installs the latest Go to `/usr/local/go` after a SHA-256 check
+│   ├── install_latest_hugo.sh                  # Installs the latest Hugo release after a SHA-256 check
+│   ├── install_latest_jetbrains_mono.sh        # Installs the latest JetBrains Mono font system-wide after a SHA-256 check
+│   ├── install_latest_protoc.sh                # Installs the latest protoc after a SHA-256 check
 │   ├── maintain_git_repo.sh                    # Replaces the history of `main` with one new commit and force-pushes it
 │   ├── new_docker_compose_file.sh              # Creates a Docker Compose environment
 │   ├── new_docker_project.sh                   # Creates a Docker container directory structure and configuration files from user input
