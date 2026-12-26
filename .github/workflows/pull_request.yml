@@ -8,6 +8,11 @@ name: 🤖 Pull Request Automation
 # marks a pull request ready for review, moves it to the backlog, closes it and deletes its branch
 # when it gets the label wontfix, and cleans up the labels when it is closed. It runs on pull
 # request events and on reviews, and by hand.
+#
+# GitHub gives the workflow a read-only token for a pull request from a fork, so it cannot set labels,
+# post comments, or change the draft status there. For such a pull request it only checks the title,
+# and a maintainer does the rest by hand. The event pull_request_target would give a write token, but
+# GitHub blocks that event by default in public repositories.
 
 on:
   pull_request:
@@ -50,6 +55,8 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
+      FROM_FORK:
+        ${{ github.event.pull_request != null && github.event.pull_request.head.repo.full_name != github.repository }}
 
       LABEL_BACKLOG: "backlog"
       LABEL_EXTERNAL_FEEDBACK: "external feedback"
@@ -178,33 +185,42 @@ jobs:
           echo "Pull Request: #$PR_NUMBER"
           echo "Repository: $REPO"
           echo "Actor: ${GITHUB_ACTOR}"
+          echo "From a fork: $FROM_FORK"
           echo "::endgroup::"
+
+          if [ "$FROM_FORK" = "true" ]; then
+            echo "::notice title=Pull request from a fork::🍴 The token is read-only, so only the title is checked. A maintainer sets the labels and the draft status by hand"
+            echo "action_taken=Checked the title only (pull request from a fork)" >> "$GITHUB_ENV"
+          fi
 
       - name: 🔍 Check and revert to draft if necessary
         id: revert_draft
         if: |
+          env.FROM_FORK != 'true' &&
           (
-            github.event_name == 'pull_request' &&
             (
+              github.event_name == 'pull_request' &&
               (
                 (
-                  github.event.action == 'opened' ||
-                  github.event.action == 'reopened'
-                ) &&
-                github.event.pull_request.user.login != 'renovate[bot]'
-              ) ||
-              (
-                github.event.action == 'labeled' &&
-                github.event.label.name == 'PR: please address review comments'
+                  (
+                    github.event.action == 'opened' ||
+                    github.event.action == 'reopened'
+                  ) &&
+                  github.event.pull_request.user.login != 'renovate[bot]'
+                ) ||
+                (
+                  github.event.action == 'labeled' &&
+                  github.event.label.name == 'PR: please address review comments'
+                )
               )
-            )
-          ) ||
-          (
-            github.event_name == 'pull_request_review' &&
-            github.event.review.state == 'changes_requested' &&
+            ) ||
             (
-              github.event.review.author_association == 'MEMBER' ||
-              github.event.review.author_association == 'OWNER'
+              github.event_name == 'pull_request_review' &&
+              github.event.review.state == 'changes_requested' &&
+              (
+                github.event.review.author_association == 'MEMBER' ||
+                github.event.review.author_association == 'OWNER'
+              )
             )
           )
         run: |
@@ -233,6 +249,7 @@ jobs:
       - name: 🛠️ Setup new pull request
         id: setup_new
         if: |
+          env.FROM_FORK != 'true' &&
           github.event_name == 'pull_request' &&
           github.event.action == 'opened'
         run: |
@@ -263,6 +280,7 @@ jobs:
       - name: 🔄 Update reopened pull request
         id: reopen
         if: |
+          env.FROM_FORK != 'true' &&
           github.event_name == 'pull_request' &&
           github.event.action == 'reopened'
         run: |
@@ -305,18 +323,23 @@ jobs:
           }
 
           if [[ ! "$PR_TITLE" =~ ^(feat|fix|docs|style|refactor|perf|test|chore|revert|build|ci)(\([a-z0-9_\-]+\))?(\!)?:[[:space:]][A-Za-z].* ]]; then
-            echo "::error title=Invalid Pull Request Title::❌ PR #$PR_NUMBER does not follow Conventional Commits format"
-            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$VALIDATE_PULL_REQUEST_TITLE_MSG"
+            echo "::error title=Invalid Pull Request Title::❌ The title of PR #$PR_NUMBER is not a conventional commit. Use <type>(<scope>): <description>, for example: fix(button): correct border-radius"
+            if [ "$FROM_FORK" != "true" ]; then
+              gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$VALIDATE_PULL_REQUEST_TITLE_MSG"
+            fi
             exit 1
           fi
 
           echo "::notice title=Title valid::✅ Pull request title is valid"
-          echo "action_taken=Validated PR title" >> "$GITHUB_ENV"
+          if [ "$FROM_FORK" != "true" ]; then
+            echo "action_taken=Validated PR title" >> "$GITHUB_ENV"
+          fi
           echo "::endgroup::"
 
       - name: ⚠️ Update status to changes requested
         id: changes_requested
         if: |
+          env.FROM_FORK != 'true' &&
           (
             (
               github.event_name == 'pull_request' &&
@@ -356,6 +379,7 @@ jobs:
       - name: 🔍 Label external review feedback
         id: external_feedback
         if: |
+          env.FROM_FORK != 'true' &&
           github.event_name == 'pull_request_review' &&
           github.event.review.state == 'changes_requested' &&
           github.event.review.author_association != 'MEMBER' &&
@@ -384,6 +408,7 @@ jobs:
       - name: ✅ Mark ready for review
         id: ready_for_review
         if: |
+          env.FROM_FORK != 'true' &&
           github.event_name == 'pull_request' &&
           github.event.action == 'ready_for_review'
         run: |
@@ -410,6 +435,7 @@ jobs:
       - name: 🗂️ Move to backlog
         id: backlog
         if: |
+          env.FROM_FORK != 'true' &&
           github.event_name == 'pull_request' &&
           github.event.action == 'labeled' &&
           github.event.label.name == 'backlog'
@@ -442,6 +468,7 @@ jobs:
       - name: 🗑️ Delete and perform wontfix actions
         id: wontfix
         if: |
+          env.FROM_FORK != 'true' &&
           github.event_name == 'pull_request' &&
           github.event.action == 'labeled' &&
           github.event.label.name == 'wontfix'
@@ -474,6 +501,7 @@ jobs:
       - name: 🧹 Clean up labels on close
         id: cleanup
         if: |
+          env.FROM_FORK != 'true' &&
           github.event_name == 'pull_request' &&
           github.event.action == 'closed'
         env:
@@ -586,6 +614,7 @@ jobs:
           - **Event Action:** ${EVENT_ACTION}
           - **Repository:** $REPO
           - **Actor:** ${GITHUB_ACTOR}
+          - **From a fork:** ${FROM_FORK}
 
           ### 🧩 Workflow Details
 

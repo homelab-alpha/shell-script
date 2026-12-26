@@ -371,6 +371,10 @@ for the full changelog conventions.
 5. Wait for a maintainer to acknowledge your pull request — we aim to respond
    within **5 business days**.
 
+On a pull request from a fork, the automation can only check the title. A
+maintainer sets the labels and the draft status by hand, and there is no
+automatic welcome message.
+
 > [!NOTE]
 >
 > Pull requests that do not follow the template or guidelines may be closed
