@@ -6,6 +6,10 @@ name: ⚔️ Detect Merge Conflicts
 # branches (dev/**), because those can make other pull requests conflict. It retries up to 5 times,
 # 60 seconds apart, while GitHub works out whether a pull request can be merged. It uses
 # eps1lon/actions-label-merge-conflict, which the policy approves.
+#
+# GitHub gives the workflow a read-only token for a pull request from a fork, so it cannot label or
+# comment there. The job skips that event. A push to main or dev/** has a write token and checks all
+# open pull requests to that branch, also those from a fork.
 
 on:
   push:
@@ -33,7 +37,11 @@ jobs:
     # Also skips the push that creates the repository from the template: the Initialize Repository
     # workflow replaces that history, so nothing should run for it.
     if: |
-      github.event.created != true
+      github.event.created != true &&
+      (
+        github.event_name != 'pull_request' ||
+        github.event.pull_request.head.repo.full_name == github.repository
+      )
     runs-on: ubuntu-26.04
     timeout-minutes: 15
 
