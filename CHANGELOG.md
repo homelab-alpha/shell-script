@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - chore(workflow): sync release and changelog [95bc211](https://github.com/homelab-alpha/shell-script/commit/95bc211234dfdccb7c8fdc49c8724d23f9210851) by [@homelab-alpha](https://github.com/homelab-alpha)
 - build(node): move dev tooling to Node.js 26 LTS [69da142](https://github.com/homelab-alpha/shell-script/commit/69da14273cb8e5d9028b5a7d0415070b3f962e54) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: sync documentation with the code [891218b](https://github.com/homelab-alpha/shell-script/commit/891218b7236f198dffcd3a7cfd71e8a0b9b8c3fe) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: correct outdated documentation [9fdf3ee](https://github.com/homelab-alpha/shell-script/commit/9fdf3eeaade0ed7fd5a7b64aeb23a6ff71b1ac00) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
@@ -115,8 +116,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(functions): keep decrypted files private [ca680da](https://github.com/homelab-alpha/shell-script/commit/ca680da914cc658c8e6e87e3a68f029a031323d2) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(workflows): keep PRs open, check dev branches [069c604](https://github.com/homelab-alpha/shell-script/commit/069c604308f04c05781c065600135f41d7a8a204) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(workflows): repair workflows and docs [76d3879](https://github.com/homelab-alpha/shell-script/commit/76d3879a1433d5001eee5121e099128cd8e99a19) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(clearcache): log to ~/.bash-script [1380157](https://github.com/homelab-alpha/shell-script/commit/138015722eb9223ce89593b3b28d05abc97601d8) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(workflows): support pull requests from forks [848324d](https://github.com/homelab-alpha/shell-script/commit/848324d6ec78792089d353e67ad7ddf154d77e8d) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(scripts): repair GPG directory and depends_on [094f1a9](https://github.com/homelab-alpha/shell-script/commit/094f1a92db2b149145c166357d12e9aa1fef8041) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(scripts): correct the tmpdir example [e50e06a](https://github.com/homelab-alpha/shell-script/commit/e50e06a98b01be06f2b929be1585ef6a492caa8f) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
 - Override the transitive dev dependencies `glob` (14.0.3) and `minimatch`
   (11.0.3) to fix Dependabot alerts, which textlint pulls in
+- fix(security): verify downloads and hide keys [461b12c](https://github.com/homelab-alpha/shell-script/commit/461b12c97ebe05564f39fc243dc3b674c103a425) by [@homelab-alpha](https://github.com/homelab-alpha)
