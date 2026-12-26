@@ -2,8 +2,8 @@
 
 # Filename: clearcache.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-12-04T08:41:06+01:00
-# Version: 1.0.1
+# Date: 2026-12-26T10:50:00+00:00
+# Version: 1.0.2
 
 # Description: This script writes the file system buffers to disk (sync) and
 # then drops the clean page cache (echo 1 > /proc/sys/vm/drop_caches).
@@ -24,7 +24,7 @@
 # after the time fields; a crontab made with "crontab -e" does not.
 
 # Path to log directory and file
-log_dir="$HOME/.bash_script"
+log_dir="$HOME/.bash-script"
 log_file="$log_dir/clearcache_cron.log"
 
 # Function to log messages to a file
