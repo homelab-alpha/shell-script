@@ -20,8 +20,8 @@
     "textlint-rule-terminology": "5.2.16"
   },
   "overrides": {
-    "glob": "15.0.10",
-    "minimatch": "11.0.22"
+    "glob": "15.0.12",
+    "minimatch": "11.0.23"
   },
   "engines": {
     "node": "^26.15.1"
