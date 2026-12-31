@@ -337,7 +337,7 @@ on push, pull request, and scheduled triggers.
 | `copyright_year.yml`                 | Yearly (1 January), manual             | Sets the copyright year of the holder to the current year                |
 | `dependency_review.yml`              | PR, manual                             | Reviews dependency changes for known vulnerabilities                     |
 | `issues.yml`                         | Issue events, manual                   | Automates issue labeling and triage                                      |
-| `lint_pull_request.yml`              | PR, manual                             | Runs `npm run lint` on the changed files                                 |
+| `lint_pull_request.yml`              | PR, weekly, manual                     | Runs `npm audit`, and `npm run lint` on the changed files                |
 | `lint_repository.yml`                | Push to `main`, manual                 | Runs Super Linter across the codebase                                    |
 | `manage_workflows.yml`               | Manual                                 | Switches the other workflows on or off, one checkbox each                |
 | `merge_conflicts.yml`                | Push, PR                               | Detects merge conflicts in open pull requests                            |
@@ -398,7 +398,9 @@ at least 3 days old, and prioritizes security updates. Renovate groups updates
 by kind, and all non-major npm updates arrive in one pull request, as do all
 non-major Docker Compose image updates. Nothing is automerged; a maintainer
 reviews every update. Pull Request Automation does not put the pull requests of
-Renovate back to draft. Renovate also keeps a dependency dashboard issue.
+Renovate back to draft. Renovate also keeps a dependency dashboard issue. Every
+Monday morning, it refreshes the lockfile, which also updates the indirect
+dependencies.
 
 ## Policies and Standards
 
