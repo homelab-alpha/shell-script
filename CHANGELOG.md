@@ -120,6 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(workflows): support pull requests from forks [848324d](https://github.com/homelab-alpha/shell-script/commit/848324d6ec78792089d353e67ad7ddf154d77e8d) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): repair GPG directory and depends_on [094f1a9](https://github.com/homelab-alpha/shell-script/commit/094f1a92db2b149145c166357d12e9aa1fef8041) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): correct the tmpdir example [e50e06a](https://github.com/homelab-alpha/shell-script/commit/e50e06a98b01be06f2b929be1585ef6a492caa8f) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(deps): update js-yaml and Renovate config [97e8478](https://github.com/homelab-alpha/shell-script/commit/97e847896e568cee6ed004481801951ecdc0998c) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
