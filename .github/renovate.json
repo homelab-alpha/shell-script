@@ -11,11 +11,16 @@
   "vulnerabilityAlerts": {
     "addLabels": ["security"]
   },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
   "timezone": "Europe/Amsterdam",
   "schedule": [],
   "rangeStrategy": "bump",
+  "rebaseWhen": "behind-base-branch",
   "postUpdateOptions": ["npmInstallTwice"],
   "ignoreDeps": [],
   "ignorePaths": [],
@@ -23,6 +28,11 @@
   "reviewers": ["homelab-alpha"],
   "automerge": false,
   "packageRules": [
+    {
+      "description": "Do not hold back the lockfile refresh: it has no release timestamp, and npm applies the release age",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
     {
       "description": "Pin npm dependencies to exact versions, but not the engines range",
       "matchManagers": ["npm"],

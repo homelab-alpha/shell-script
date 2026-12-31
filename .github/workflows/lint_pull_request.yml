@@ -5,12 +5,17 @@ name: 🧹 Lint Pull Request
 # changes: Prettier, textlint terminology, and merge conflict markers, with the same configuration
 # as Super Linter. First it installs the dev tooling with npm ci and checks it with npm audit and
 # npm audit signatures. The full Super Linter runs on main after the merge (lint_repository.yml).
+# Every Thursday it runs on all files of the default branch, so a new advisory for the dev tooling
+# shows up there and not first on an unrelated pull request.
 
 on:
   pull_request:
     branches:
       - main
       - "dev/**"
+
+  schedule:
+    - cron: "37 4 * * 4" # Every Thursday, 04:37 UTC
 
   workflow_dispatch:
 

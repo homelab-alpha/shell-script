@@ -411,7 +411,15 @@ Dependencies are managed automatically by **Renovate** (see
 
 - All direct dependencies are pinned to an exact version.
 - Renovate proposes updates at any time, without a schedule or a limit on open
-  pull requests (the time zone is Europe/Amsterdam).
+  pull requests (the time zone is Europe/Amsterdam). Only the refresh of the
+  lockfile has a schedule.
+- Every Monday before 06:00, Renovate refreshes the lockfile
+  (`lockFileMaintenance`). This also updates the indirect dependencies, which
+  Renovate does not update in another way. npm applies the release age of 3 days
+  to them, so Renovate does not wait for a release timestamp of this update
+  (`minimumReleaseAgeBehaviour: timestamp-optional`).
+- Renovate rebases its open pull requests when `main` changes
+  (`rebaseWhen: behind-base-branch`), so their checks run on the current `main`.
 - Renovate groups updates by kind (for example `github actions (minor)`), so a
   week of updates is a few pull requests. All non-major npm updates arrive in
   one `npm (non-major)` pull request, and all non-major Docker Compose image
@@ -434,7 +442,9 @@ Dependencies are managed automatically by **Renovate** (see
   SHA, with the version in a `# frozen:` comment. Renovate keeps both in sync
   (`:enablePreCommit`).
 - Security updates are prioritized and labelled automatically.
-- OSV vulnerability alerts are enabled.
+- OSV vulnerability alerts are enabled. They cover direct dependencies only.
+- `npm audit` runs on every pull request and every Thursday on `main`
+  (`lint_pull_request.yml`), and fails on high and critical advisories.
 
 Do not manually update pinned dependency versions in workflow files unless there
 is a specific reason. Let Renovate handle routine updates.
